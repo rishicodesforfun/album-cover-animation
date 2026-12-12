@@ -8,7 +8,7 @@
       "video/webm"
     ],
     "recording": {
-      "bytes": 1834,
+      "bytes": 4718,
       "codec": "video/webm;codecs=vp9",
       "width": 128,
       "height": 128
@@ -24,7 +24,7 @@
       "video/webm"
     ],
     "recording": {
-      "bytes": 1888,
+      "bytes": 4718,
       "codec": "video/webm;codecs=vp9",
       "width": 128,
       "height": 128
@@ -39,7 +39,7 @@
       "video/webm"
     ],
     "recording": {
-      "bytes": 1810,
+      "bytes": 1744,
       "codec": "video/webm;codecs=vp8",
       "width": 128,
       "height": 128

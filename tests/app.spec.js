@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs/promises";
-const artifactDir = process.env.TEST_BROWSER ? `artifacts/${process.env.TEST_BROWSER}` : 'artifacts';
+const artifactDir = process.env.TEST_BROWSER
+  ? `artifacts/${process.env.TEST_BROWSER}`
+  : "artifacts";
 
 for (const [width, height] of [
   [1440, 900],

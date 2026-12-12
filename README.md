@@ -102,7 +102,7 @@ No UI changes are needed. Parameters become numeric shader uniforms. Select para
 - Default duration is 5 seconds; controls support 3–8 seconds and 24/30/60 FPS.
 - Images are limited to 30 MB and 100 megapixels, then resized locally to a maximum edge of 1080px. WebM/PNG export at 1080px maximum; GIF at 480px to keep palette encoding practical on phones.
 - WebM is real-time MediaRecorder capture, trying VP9, VP8, then generic WebM. It uses a 2D staging canvas for driver compatibility. Keep the tab visible. Live previews yield GPU time during export. Actual encoded FPS can vary under load.
-- GIF/PNG render exact timeline steps at `frame / fps`. PNGs are already compressed, so ZIP stores frames without recompressing. The archive stays in memory until download; long, high-FPS exports can consume substantial memory.
+- GIF/PNG render exact timeline steps at `frame / fps`. GIF timing uses cumulative centisecond rounding; players may impose minimum frame delays, especially at 60 FPS. PNGs are already compressed, so ZIP stores frames without recompressing. The archive stays in memory until download; long, high-FPS exports can consume substantial memory.
 - Transparency preserves source alpha; it does not remove an opaque background. GIF has binary alpha, PNG has full alpha. WebM transparency is offered only with VP9, but recording/playback alpha varies by browser and cannot be guaranteed by MIME detection. The UI explains this; use PNG when alpha must be preserved.
 - No MP4 option is included; the requested output formats are WebM, GIF, and PNG sequence.
 - Loop/ping-pong/once controls preview navigation. Export renders one forward pass. Fractional speeds and stochastic effects may have a visible loop boundary.

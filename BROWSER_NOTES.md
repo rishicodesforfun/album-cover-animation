@@ -1,0 +1,68 @@
+# Browser notes
+
+Tested on Windows on 12 December 2026. All processing and recording tests used local files and the local Vite server. No artwork was uploaded.
+
+## Codec checks
+
+`scripts/browser-probe.mjs` tests MIME support, records an actual three-second canvas clip, then loads the resulting Blob into a video element. Raw observations are saved in `artifacts/browser-probe.json`.
+
+| Browser                               | WebGL2     | Selected WebM codec     | Observed behavior                                                                                        |
+| ------------------------------------- | ---------- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| Installed Google Chrome 159, headless | Yes        | `video/webm;codecs=vp9` | Recorded and decoded successfully                                                                        |
+| Playwright Chromium 160               | Yes        | `video/webm;codecs=vp9` | Recorded and decoded successfully                                                                        |
+| Playwright Firefox 162                | Yes        | `video/webm;codecs=vp8` | VP9 was not advertised; VP8 recorded and decoded successfully                                            |
+| Playwright WebKit 27.2 on Windows     | Yes        | None                    | No supported WebM encoder; the UI disables WebM export and offers GIF/PNG                                |
+| Actual Safari on macOS/iOS            | Not tested | Unknown                 | This Windows environment cannot run Safari. WebKit results must not be presented as Safari certification |
+
+The first codec probes were run as soon as the renderer and export code existed, before completing the editor. Installed browsers and Playwright browser downloads became available at different times; subsequent probes and integration tests verified the completed application.
+
+## Recording issue found and fixed
+
+Initial WebGL capture sometimes produced a 110-byte WebM containing only headers, despite `isTypeSupported()` returning true. This was intermittent and became repeatable when export followed shader initialization or a longer browser suite. An isolated successful export was not sufficient evidence.
+
+The final exporter copies each WebGL render into a 2D capture surface, suspends live preview rendering, starts timeline timing from the recorder's `start` event, requests frames on browser paint cycles, and drains the final frame before stopping. It rejects recordings without frame data and tries the next supported codec. Stream tracks and temporary canvases are released on success, failure, and cancellation. The full-resolution 1080px WebM dialog test subsequently passed in Chrome and Firefox.
+
+WebM remains a real-time recording. Keep the tab in the foreground. On slow devices, the encoder may drop frames; use PNG sequence or GIF when deterministic timeline sampling matters.
+
+## Rendering and UI checks
+
+Final result: **8/8 checks passed in Chrome, 8/8 in Firefox, and 8/8 in WebKit**. The WebKit WebM check verifies the disabled-format fallback; it does not claim WebM encoding. Both the default `/anim-album/` build and the repository Pages-path build succeeded. A production-preview smoke test exported and decoded a 480×480 GIF (1,445,928 bytes), with no console errors.
+
+The browser suite checks:
+
+- Landing and editor at 1440×900, 768×1024, and 390×844, with no horizontal page overflow or console errors.
+- All six WebGL shaders and live image thumbnails.
+- Upload validation, local downscaling, reduced motion, keyboard masking, undo/redo, and named presets.
+- Mask pixel parity between preview and exported PNG frames, plus the expected PNG archive frame count.
+- GIF encoding and preservation of source transparency in both GIF and PNG.
+- Export cancellation and release of exporter ownership.
+- An actionable inline error when WebGL2 is unavailable.
+- Actual full-resolution WebM decoding where supported; the disabled-format alternative where not supported.
+
+Screenshots are in `artifacts/` for Chrome and browser-named subdirectories for other engines. They are generated locally and excluded from Git; CI uploads its screenshots as a workflow artifact.
+
+## Alpha and timing limitations
+
+VP9 MIME support does **not** prove that a browser's MediaRecorder retains alpha, nor that its video decoder displays alpha. WebM alpha round-trip is not certified here. The UI only offers the WebM transparency toggle when VP9 is advertised and explains that PNG is the reliable lossless option. Firefox's VP8-only path disables the toggle. Transparency preserves existing source alpha; it does not remove an opaque image background.
+
+GIF supports binary alpha and 256 colors. Frame delays use cumulative centisecond rounding to keep the requested total duration; players can still impose their own minimum delay, especially at 60 FPS. PNG preserves full alpha and exact frame order. No MP4 encoder is included.
+
+## Reproduce
+
+Start `npm run dev` in one terminal, then run:
+
+```sh
+npx playwright install chromium firefox webkit
+npm test
+node scripts/browser-probe.mjs
+```
+
+To run the full suite in another engine from PowerShell:
+
+```powershell
+$env:TEST_BROWSER = 'firefox' # or 'webkit'
+npm test
+Remove-Item Env:TEST_BROWSER
+```
+
+CI uses Playwright Chromium. Local default tests use installed Chrome. Real Safari and physical iOS/Android devices remain separate manual validation targets.
