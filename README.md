@@ -50,7 +50,7 @@ gh run list --workflow deploy.yml
 
 - Six effects: Pixelate / Depixelate, Glitch / RGB split, Halftone dots, Wave / ripple, VHS / scanlines, and Ken Burns + parallax.
 - Style: opacity, speed, easing, duration, FPS, pixel size, brightness, contrast, saturation, hue, posterize, duotone, grain, vignette, chromatic aberration, scanlines, blend mode, intensity curve, seed, background, crop, and presets.
-- Mask: additive brush, rectangle, ellipse, feather, invert, clear. The lime editing overlay never appears in exports.
+- Mask: additive brush, rectangle, ellipse, feather, invert, clear. The mask overlay appears only in the editor.
 - Undo/redo keeps up to 25 settings/mask snapshots. Changing an image starts a fresh history to avoid incompatible mask dimensions.
 - Space plays/pauses; Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z redoes. In the mask canvas, arrows move the cursor, Shift+arrows moves faster, and Enter paints or places a shape. Double-click a slider to reset its default.
 - Save/load local presets by name, or import/export JSON. Import validates known keys and bounded numeric values. Presets contain settings, not artwork or mask pixels.
@@ -107,7 +107,8 @@ No UI changes are needed. Parameters become numeric shader uniforms. Select para
 - No MP4 option is included; the requested output formats are WebM, GIF, and PNG sequence.
 - Loop/ping-pong/once controls preview navigation. Export renders one forward pass. Fractional speeds and stochastic effects may have a visible loop boundary.
 - Ken Burns uses luminance as a lightweight parallax depth approximation. No depth/segmentation model is downloaded. Sample artwork is generated from gradients, geometry, and text.
-- Reduced motion produces a static dot field and thumbnails, disables entrance transitions, and initially pauses the editor. Users can explicitly play or export animation.
+- The landing hero uses the supplied landscape footage with separate desktop and portrait phone encodes and no audio track. Playback pauses offscreen and when the tab is hidden.
+- Reduced motion uses a still poster and static thumbnails, disables entrance and scroll animations, and initially pauses the editor. Users can explicitly start playback or export animation.
 - The desktop headline uses the requested corrected two-line layout. Mobile follows the three-line reference. Below 900px the preview, horizontal effects, and tabbed control sheet stack with Export fixed at the bottom.
 - Local font files come from Fontsource. All visible palette colors are defined in `src/ui/styles/tokens.css`; shader mask black/white values are data, not UI colors.
 

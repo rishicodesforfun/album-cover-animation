@@ -1,7 +1,7 @@
 export const content = {
   hero: {
     eyebrow: "ANIM ALBUM: RUNS IN YOUR BROWSER",
-    lead: "Drop in an album cover, pick an effect, export a 5-second clip. Nothing leaves your browser, including your questionable taste in album art.",
+    lead: "Drop in an album cover, pick an effect, export a 5-second clip. Your images stay in your browser.",
   },
   effects: {
     eyebrow: "SIX WAYS TO MAKE A SCENE",
@@ -36,7 +36,7 @@ export const content = {
     items: [
       [
         "Does my image get uploaded?",
-        "No. Image decoding, animation, masking, and export all happen on your device. The site only downloads its own code and fonts. Your cover never leaves this tab.",
+        "No. Image decoding, animation, masking, and export all happen on your device. Your images are never uploaded. Searching for a cover sends search text to Apple and, if needed, MusicBrainz. The selection model downloads from Hugging Face on demand.",
       ],
       [
         "What images can I use?",
@@ -57,4 +57,22 @@ export const content = {
     ],
   },
   footer: "Built for covers that have somewhere to go.",
+};
+
+export const coverCopy = {
+  label: "Find a cover by song name",
+  placeholder: "song or album name, artist optional",
+  loading: "Finding covers?",
+  empty: "Nothing found. Try the artist's name too.",
+  network: "Cover search is unavailable. Check your connection or try again.",
+  limited: "Search limit reached. Try again in a minute.",
+  blocked: "This cover can't be loaded directly. Download it and drop it in.",
+  download: "Open artwork to download",
+  rights:
+    "Artwork belongs to its rights holders. Use it only where you have the right to.",
+  privacy:
+    "Your images are never uploaded. Cover search sends search text to Apple's iTunes Search API and, if needed, MusicBrainz. The selection model downloads once from Hugging Face, subject to browser caching.",
+  change: "Change image",
+  upload: "Upload an image",
+  close: "Close",
 };

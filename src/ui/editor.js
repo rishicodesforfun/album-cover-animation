@@ -1,3 +1,5 @@
+import { mountCoverSearch } from "./cover-search.js";
+import { coverCopy } from "./content.js";
 import { isExporting } from "../engine/activity.js";
 import { Renderer } from "../engine/renderer.js";
 import { defaults, dimensions } from "../engine/state.js";
@@ -265,13 +267,45 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     panel();
     commit();
   };
-  q("#change-image").onclick = () => q("#change-file").click();
+  let closeChange;
+  q("#change-image").onclick = () => {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", coverCopy.change);
+    dialog.innerHTML = `<div class="dialog-head"><h2>${coverCopy.change}</h2><button type="button" aria-label="${coverCopy.close}">${icon("close")}</button></div><button type="button" id="upload-local">${coverCopy.upload}</button><div class="change-cover-search"></div>`;
+    document.body.append(dialog);
+    const stop = mountCoverSearch(
+      dialog.querySelector(".change-cover-search"),
+      (next) => {
+        dialog.close();
+        replaceImage(next);
+      },
+    );
+    dialog.querySelector(".dialog-head button").onclick = () => dialog.close();
+    dialog.querySelector("#upload-local").onclick = () => {
+      dialog.close();
+      q("#change-file").click();
+    };
+    dialog.onclose = () => {
+      stop();
+      dialog.remove();
+      closeChange = null;
+    };
+    closeChange = () => dialog.close();
+    dialog.showModal();
+  };
   q("#change-file").onchange = async (e) => {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
     try {
-      image = await loadImage(file);
+      replaceImage(await loadImage(file));
+    } catch (error) {
+      fail(error);
+    }
+  };
+  function replaceImage(nextImage) {
+    try {
+      image = nextImage;
       renderer.setImage(image);
       stopThumbs();
       stopThumbs = thumbnails(root, image, fail);
@@ -287,7 +321,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     } catch (error) {
       fail(error);
     }
-  };
+  }
   q("#export").onclick = () => {
     setPlaying(false);
     closeExport = exportDialog({
@@ -411,6 +445,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     motionPreference.removeEventListener("change", motionChanged);
     cancelAnimationFrame(frame);
     closeExport?.();
+    closeChange?.();
     stopThumbs();
     renderer.dispose();
     setMask(null);

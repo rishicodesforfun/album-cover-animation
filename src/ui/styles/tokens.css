@@ -1,12 +1,12 @@
 :root {
-  --void-black: #0b0c10;
-  --coal: #12141a;
-  --graphite: #1b1e26;
-  --bone: #edeef0;
-  --ash: #8b909c;
-  --lime: #c6f432;
-  --lime-deep: #a8d226;
-  --hairline: #262a33;
+  --void-black: #101611;
+  --coal: #19221a;
+  --graphite: #233127;
+  --bone: #f7f1e5;
+  --ash: #b4bead;
+  --lime: #f2d58b;
+  --lime-deep: #e5c273;
+  --hairline: #3b483a;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --display: "Archivo Variable", sans-serif;
