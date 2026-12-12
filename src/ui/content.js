@@ -76,3 +76,16 @@ export const coverCopy = {
   upload: "Upload an image",
   close: "Close",
 };
+
+export const effectCopy = {
+  search: "Filter effects by name",
+  category: "Effect category",
+  filters: [
+    ["", "All"],
+    ["motion", "Motion"],
+    ["distort", "Distort"],
+    ["digital", "Digital"],
+    ["light", "Light"],
+  ],
+  empty: "No effects match this filter.",
+};

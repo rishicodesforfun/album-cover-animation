@@ -1,6 +1,8 @@
 export default {
   id: "pixelate",
-  name: "Pixelate / Depixelate",
+  name: "Pixelate/Depixelate",
+  tags: ["distort"],
+  needsPlate: false,
   params: [
     {
       key: "blockSize",
@@ -31,8 +33,8 @@ export default {
       default: 1,
     },
   ],
-  fragmentShader: `
+  glsl: `
 uniform float blockSize, direction, rate;
 // A cosine cycle lands on the same grid at both ends of a loop.
-vec4 effect(vec2 p){float wave=.5+.5*cos(phase*2.*PI*rate);if(direction>.5)wave=1.-wave;float size=1.+blockSize*wave;vec2 grid=resolution/size;return sampleImage((floor(p*grid)+.5)/grid);}`,
+vec4 effect(vec2 p){float wave=.5+.5*cos(u_time*2.*PI*rate);if(direction>.5)wave=1.-wave;float size=1.+blockSize*wave;vec2 grid=resolution/size;return sampleImage((floor(p*grid)+.5)/grid);}`,
 };

@@ -1,3 +1,4 @@
+import { effects } from "../effects/index.js";
 import { vertex, header, footer } from "./shaders.js";
 import { getMask } from "./mask.js";
 
@@ -15,6 +16,8 @@ export class Renderer {
         "WebGL2 is unavailable. Enable hardware acceleration or try another browser.",
       );
     this.programs = new Map();
+    this.layerTextures = new Map();
+    this.targets = [];
     this.maskRevision = -1;
     this.accent = getComputedStyle(document.documentElement)
       .getPropertyValue("--lime")
@@ -63,6 +66,7 @@ export class Renderer {
   }
   setImage(image) {
     const g = this.gl;
+    this.pruneLayers([]);
     g.deleteTexture(this.imageTexture);
     this.imageTexture = this.texture();
     g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
@@ -76,7 +80,7 @@ export class Renderer {
       p = g.createProgram();
     for (const [type, source] of [
       [g.VERTEX_SHADER, vertex],
-      [g.FRAGMENT_SHADER, header + effect.fragmentShader + footer],
+      [g.FRAGMENT_SHADER, header + effect.glsl + footer],
     ]) {
       const s = g.createShader(type);
       g.shaderSource(s, source);
@@ -110,9 +114,39 @@ export class Renderer {
     params,
     style,
     seconds,
-    { useMask = true, transparent = false } = {},
+    { useMask = true, transparent = false, layer, accumulated, layers } = {},
   ) {
     if (!this.size || this.lost) return;
+    if (layers) this.pruneLayers(layers);
+    const visible = layers?.filter(
+      (item) => item.visible && item.mask && item.opacity > 0,
+    );
+    if (visible?.length) {
+      const gl = this.gl;
+      const [first, second] = this.renderTargets();
+      let current = first,
+        next = second;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, current.framebuffer);
+      this.render(effect, params, style, seconds, {
+        useMask,
+        transparent: true,
+      });
+      for (const [index, item] of visible.entries()) {
+        const shader = effects.find(
+          (candidate) => candidate.id === item.effectId,
+        );
+        if (!shader) continue;
+        const final = index === visible.length - 1;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, final ? null : next.framebuffer);
+        this.render(shader, item.params, style, seconds, {
+          layer: item,
+          accumulated: current.texture,
+          transparent: !final || transparent,
+        });
+        [current, next] = [next, current];
+      }
+      return;
+    }
     const g = this.gl,
       { p, uniforms, position } = this.program(effect),
       mask = getMask();
@@ -124,8 +158,11 @@ export class Renderer {
     g.activeTexture(g.TEXTURE0);
     g.bindTexture(g.TEXTURE_2D, this.imageTexture);
     g.activeTexture(g.TEXTURE1);
-    g.bindTexture(g.TEXTURE_2D, this.maskTexture);
-    if (mask.source && this.maskRevision !== mask.revision) {
+    g.bindTexture(
+      g.TEXTURE_2D,
+      layer ? this.layerTexture(layer.mask) : this.maskTexture,
+    );
+    if (!layer && mask.source && this.maskRevision !== mask.revision) {
       g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
       g.texImage2D(
         g.TEXTURE_2D,
@@ -141,6 +178,31 @@ export class Renderer {
     if (style.easing === "ease-in-out") phase = phase * phase * (3 - 2 * phase);
     if (style.easing === "bounce")
       phase = 1 - Math.abs(Math.cos(phase * Math.PI * 2.5)) * (1 - phase);
+    if (layer) {
+      const plate = layer.plate
+        ? this.layerTexture(layer.plate)
+        : this.imageTexture;
+      g.activeTexture(g.TEXTURE2);
+      g.bindTexture(g.TEXTURE_2D, plate);
+      g.activeTexture(g.TEXTURE3);
+      g.bindTexture(g.TEXTURE_2D, accumulated);
+    } else {
+      g.activeTexture(g.TEXTURE2);
+      g.bindTexture(g.TEXTURE_2D, this.imageTexture);
+      g.activeTexture(g.TEXTURE3);
+      g.bindTexture(g.TEXTURE_2D, this.imageTexture);
+    }
+    const aspect =
+      this.canvas.width / this.canvas.height / (this.size[0] / this.size[1]);
+    const outputUV = ([x, y]) => [
+      (x - 0.5) / Math.min(1, aspect) + 0.5,
+      (y - 0.5) / Math.min(1, 1 / aspect) + 0.5,
+    ];
+    const intensity =
+      [1, phase, 1 - phase, 0.5 - 0.5 * Math.cos(phase * Math.PI * 2)][
+        ["flat", "fade in", "fade out", "pulse"].indexOf(style.curve)
+      ] ?? 1;
+    const loopTime = phase === 1 ? 0 : (phase * style.speed) % 1;
     const hex = style.background.match(/[a-f\d]{2}/gi) || ["0b", "0c", "10"];
     const values = {
       accent: this.accent,
@@ -150,7 +212,23 @@ export class Renderer {
       maskTex: 1,
       resolution: [this.canvas.width, this.canvas.height],
       imageSize: this.size,
-      time: phase * style.duration * style.speed,
+      time: loopTime * style.duration,
+      u_time: loopTime,
+      u_seed: style.seed,
+      u_intensity: intensity,
+      u_center: layer ? outputUV(layer.center) : [0.5, 0.5],
+      u_bbox: layer
+        ? [
+            ...outputUV(layer.bbox.slice(0, 2)),
+            ...outputUV(layer.bbox.slice(2)),
+          ]
+        : [0, 0, 1, 1],
+      u_plate: 2,
+      accumulation: 3,
+      elementPass: Number(!!layer),
+      needsPlate: Number(!!layer?.plate && effect.needsPlate),
+      opacity: style.opacity * (layer?.opacity ?? 1),
+      feather: layer?.feather ?? 0,
       phase,
       maskEnabled: Number(useMask && !!mask.source),
       maskInvert: Number(style.invert),
@@ -162,7 +240,7 @@ export class Renderer {
         "screen",
         "overlay",
         "difference",
-      ].indexOf(style.blend),
+      ].indexOf(layer?.blend ?? style.blend),
       curve: ["flat", "fade in", "fade out", "pulse"].indexOf(style.curve),
     };
     for (const [key, u] of uniforms) {
@@ -170,11 +248,77 @@ export class Renderer {
       if (u.type === g.SAMPLER_2D) g.uniform1i(u.location, v);
       else if (u.type === g.FLOAT_VEC2) g.uniform2fv(u.location, v);
       else if (u.type === g.FLOAT_VEC3) g.uniform3fv(u.location, v);
+      else if (u.type === g.FLOAT_VEC4) g.uniform4fv(u.location, v);
       else g.uniform1f(u.location, Number(v));
     }
     g.drawArrays(g.TRIANGLES, 0, 6);
   }
+  layerTexture(source) {
+    if (this.layerTextures.has(source)) return this.layerTextures.get(source);
+    const g = this.gl;
+    // Upload on a spare unit so existing source and accumulation bindings survive.
+    const active = g.getParameter(g.ACTIVE_TEXTURE);
+    g.activeTexture(g.TEXTURE4);
+    const texture = this.texture();
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, source);
+    g.activeTexture(active);
+    this.layerTextures.set(source, texture);
+    return texture;
+  }
+  pruneLayers(layers) {
+    const live = new Set(layers.flatMap((layer) => [layer.mask, layer.plate]));
+    for (const [source, texture] of this.layerTextures) {
+      if (!live.has(source)) {
+        this.gl.deleteTexture(texture);
+        this.layerTextures.delete(source);
+      }
+    }
+  }
+  releaseTargets() {
+    for (const { framebuffer, texture } of this.targets) {
+      this.gl.deleteFramebuffer(framebuffer);
+      this.gl.deleteTexture(texture);
+    }
+    this.targets = [];
+  }
+  renderTargets() {
+    const { width, height } = this.canvas;
+    if (this.targets[0]?.width === width && this.targets[0]?.height === height)
+      return this.targets;
+    this.releaseTargets();
+    const g = this.gl;
+    g.activeTexture(g.TEXTURE4);
+    this.targets = Array.from({ length: 2 }, () => {
+      const texture = this.texture();
+      g.texImage2D(
+        g.TEXTURE_2D,
+        0,
+        g.RGBA8,
+        width,
+        height,
+        0,
+        g.RGBA,
+        g.UNSIGNED_BYTE,
+        null,
+      );
+      const framebuffer = g.createFramebuffer();
+      g.bindFramebuffer(g.FRAMEBUFFER, framebuffer);
+      g.framebufferTexture2D(
+        g.FRAMEBUFFER,
+        g.COLOR_ATTACHMENT0,
+        g.TEXTURE_2D,
+        texture,
+        0,
+      );
+      return { width, height, texture, framebuffer };
+    });
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    return this.targets;
+  }
   dispose() {
+    this.pruneLayers([]);
+    this.releaseTargets();
     const g = this.gl;
     g.deleteTexture(this.imageTexture);
     g.deleteTexture(this.maskTexture);

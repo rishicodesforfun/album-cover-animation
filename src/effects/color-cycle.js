@@ -1,0 +1,31 @@
+export default {
+  id: "color-cycle",
+  name: "Color cycle",
+  tags: ["light"],
+  needsPlate: false,
+  params: [
+    {
+      key: "turns",
+      label: "Color cycles",
+      type: "range",
+      min: 1,
+      max: 4,
+      step: 1,
+      default: 1,
+    },
+    {
+      key: "amount",
+      label: "Color strength",
+      type: "range",
+      min: 0,
+      max: 1,
+      step: 0.01,
+      default: 0.65,
+    },
+  ],
+  glsl: `
+uniform float turns,amount;
+// Rotate hue about the neutral axis by complete turns per loop.
+vec4 effect(vec2 p){float w=2.*PI*u_time;vec4 c=sampleImage(p);vec3 a=normalize(vec3(1.));float h=w*turns;vec3 col=c.rgb*cos(h)+cross(a,c.rgb)*sin(h)+a*dot(a,c.rgb)*(1.-cos(h));return vec4(mix(c.rgb,col,amount),c.a);}
+`,
+};

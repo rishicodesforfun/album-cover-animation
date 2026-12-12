@@ -1,6 +1,8 @@
 export default {
   id: "wave",
-  name: "Wave / ripple",
+  name: "Wave ripple",
+  tags: ["distort"],
+  needsPlate: false,
   params: [
     {
       key: "amplitude",
@@ -39,7 +41,7 @@ export default {
       default: 0.5,
     },
   ],
-  fragmentShader: `
+  glsl: `
 uniform float amplitude,frequency,originX,originY;
 // Radial displacement from a movable origin; taper displacement at the origin.
 vec4 effect(vec2 p){vec2 d=p-vec2(originX,originY);float len=length(d);return sampleImage(p+d/max(len,.001)*sin(len*frequency-time*2.*PI)*amplitude*smoothstep(0.,.1,len));}`,

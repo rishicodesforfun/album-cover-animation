@@ -49,11 +49,11 @@ for (const [width, height] of [
       ),
     ).toBe(true);
     for (const effect of [
-      "Glitch / RGB split",
-      "Halftone dots",
-      "Wave / ripple",
-      "VHS / scanlines",
-      "Ken Burns + parallax",
+      "Glitch slice",
+      "Halftone",
+      "Wave ripple",
+      "VHS scanlines",
+      "Zoom pulse",
     ]) {
       await page
         .getByRole("button", { name: `Use ${effect}`, exact: true })
@@ -61,7 +61,7 @@ for (const [width, height] of [
       await expect(page.locator(".panel-title")).toHaveText(effect);
     }
     await page
-      .getByRole("button", { name: "Use Wave / ripple", exact: true })
+      .getByRole("button", { name: "Use Wave ripple", exact: true })
       .click();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);

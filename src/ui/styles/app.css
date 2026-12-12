@@ -1003,3 +1003,21 @@ progress::-moz-progress-bar {
 .change-cover-search .inline-error a {
   text-decoration: underline;
 }
+.effect-filter {
+  margin-bottom: 14px;
+}
+.effect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.effect-chips button {
+  min-height: 44px;
+  padding: 0 7px;
+  font: 11px var(--mono);
+}
+.effect-chips button[aria-pressed="true"] {
+  color: var(--lime);
+  border-color: var(--lime);
+}
