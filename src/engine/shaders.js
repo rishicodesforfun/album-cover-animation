@@ -10,7 +10,7 @@ out vec4 outColor;
 uniform sampler2D image, maskTex;
 uniform vec2 resolution, imageSize;
 uniform float time, phase, seed, opacity, pixelSize, brightness, contrast, saturation, hue, posterize, duotone, grain, vignette, aberration, scanlines, blendMode, curve, maskEnabled, maskInvert, transparent;
-uniform vec3 background;
+uniform vec3 background, accent;
 const float PI = 3.14159265359;
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)) + seed*17.7)*43758.5453); }
 vec2 crop(vec2 p) {
@@ -35,7 +35,7 @@ void main() {
  vec3 axis = normalize(vec3(1.)); float h = hue*PI/180.;
  c = c*cos(h)+cross(axis,c)*sin(h)+axis*dot(axis,c)*(1.-cos(h));
  if(posterize>1.) c = floor(clamp(c,0.,1.)*(posterize-1.)+.5)/(posterize-1.);
- c = mix(c,mix(background,vec3(.776,.957,.196),clamp(l,0.,1.)),duotone);
+ c = mix(c,mix(background,accent,clamp(l,0.,1.)),duotone);
  c += (hash(p*resolution+floor(time*30.))-.5)*grain*.3;
  c *= 1.-vignette*smoothstep(.15,.75,length(p-.5));
  c *= 1.-scanlines*.3*(.5+.5*sin(p.y*resolution.y*PI));
@@ -44,7 +44,7 @@ void main() {
  if(blendMode==3.) c = mix(2.*base.rgb*c,1.-2.*(1.-base.rgb)*(1.-c),step(.5,base.rgb));
  if(blendMode==4.) c = abs(base.rgb-c);
  float m = maskEnabled>.5 ? texture(maskTex,crop(p)).r : 1.;
- if(maskInvert>.5) m=1.-m;
+ if(maskEnabled>.5 && maskInvert>.5) m=1.-m;
  float amount = opacity*m;
  if(curve==1.) amount*=phase;
  if(curve==2.) amount*=1.-phase;

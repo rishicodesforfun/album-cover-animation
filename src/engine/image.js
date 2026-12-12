@@ -13,7 +13,7 @@ export async function loadImage(file) {
 export function sampleCover(size=1080) {
  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),s=size/1080;x.scale(s,s);
  const color=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
- const dark=color('--void-black')||'#0B0C10',lime=color('--lime')||'#C6F432',bone=color('--bone')||'#EDEEF0';
+ const dark=color('--void-black'),lime=color('--lime'),bone=color('--bone');
  const grad=x.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,lime);grad.addColorStop(1,dark);x.fillStyle=grad;x.fillRect(0,0,1080,1080);
  x.save();x.translate(540,500);x.rotate(-.35);
  for(let i=12;i>0;i--){x.strokeStyle=i%2?dark:bone;x.lineWidth=22;x.beginPath();x.ellipse(0,0,40+i*30,50+i*26,0,0,Math.PI*2);x.stroke();}x.restore();

@@ -6,7 +6,7 @@ export class Renderer {
   this.canvas=canvas;
   const gl=this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false});
   if(!gl) throw new Error('WebGL2 is unavailable. Enable hardware acceleration or try another browser.');
-  this.programs=new Map(); this.maskRevision=-1;
+  this.programs=new Map(); this.maskRevision=-1; this.accent=getComputedStyle(document.documentElement).getPropertyValue('--lime').trim().match(/[a-f\d]{2}/gi).map(v=>parseInt(v,16)/255);
   this.buffer=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
   this.imageTexture=this.texture(); this.maskTexture=this.texture();
@@ -47,7 +47,7 @@ export class Renderer {
   if(style.easing==='ease-in-out') phase=phase*phase*(3-2*phase);
   if(style.easing==='bounce') phase=1-Math.abs(Math.cos(phase*Math.PI*2.5))*(1-phase);
   const hex=style.background.match(/[a-f\d]{2}/gi)||['0b','0c','10'];
-  const values={...style,...params,image:0,maskTex:1,resolution:[this.canvas.width,this.canvas.height],imageSize:this.size,time:phase*style.duration*style.speed,phase,maskEnabled:Number(useMask&&!!mask.source),maskInvert:Number(style.invert),transparent:Number(transparent),background:hex.map(v=>parseInt(v,16)/255),blendMode:['normal','multiply','screen','overlay','difference'].indexOf(style.blend),curve:['flat','fade in','fade out','pulse'].indexOf(style.curve)};
+  const values={accent:this.accent,...style,...params,image:0,maskTex:1,resolution:[this.canvas.width,this.canvas.height],imageSize:this.size,time:phase*style.duration*style.speed,phase,maskEnabled:Number(useMask&&!!mask.source),maskInvert:Number(style.invert),transparent:Number(transparent),background:hex.map(v=>parseInt(v,16)/255),blendMode:['normal','multiply','screen','overlay','difference'].indexOf(style.blend),curve:['flat','fade in','fade out','pulse'].indexOf(style.curve)};
   for(const [key,u] of uniforms){const v=values[key]??0;if(u.type===g.SAMPLER_2D)g.uniform1i(u.location,v);else if(u.type===g.FLOAT_VEC2)g.uniform2fv(u.location,v);else if(u.type===g.FLOAT_VEC3)g.uniform3fv(u.location,v);else g.uniform1f(u.location,Number(v));}
   g.drawArrays(g.TRIANGLES,0,6);
  }
