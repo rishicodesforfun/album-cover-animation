@@ -24,7 +24,8 @@ export function maskFromAlpha(source, invert = false) {
   const data = context.getImageData(0, 0, mask.width, mask.height);
   for (let i = 0; i < data.data.length; i += 4) {
     const value = invert ? 255 - data.data[i + 3] : data.data[i + 3];
-    data.data.set([value, value, value, 255], i);
+    data.data[i] = data.data[i + 1] = data.data[i + 2] = value;
+    data.data[i + 3] = 255;
   }
   context.putImageData(data, 0, 0);
   return mask;

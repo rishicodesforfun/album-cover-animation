@@ -74,10 +74,11 @@ export function createSelection(overlay, painter, getImage, update, fail) {
           pixels[i + 1] < 128 ||
           pixels[i - width] < 128 ||
           pixels[i + width] < 128;
-        edge.data.set(
-          [...rgb, boundary && Math.floor((x + y) / 6) % 2 === 0 ? 255 : 50],
-          k,
-        );
+        edge.data[k] = rgb[0];
+        edge.data[k + 1] = rgb[1];
+        edge.data[k + 2] = rgb[2];
+        edge.data[k + 3] =
+          boundary && Math.floor((x + y) / 6) % 2 === 0 ? 255 : 50;
       }
     m.putImageData(bitmap, 0, 0);
     o.putImageData(edge, 0, 0);

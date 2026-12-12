@@ -290,7 +290,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
         e.key === "Home"
           ? 0
           : e.key === "End"
-            ? 2
+            ? tabs.length - 1
             : (i + (e.key === "ArrowRight" ? 1 : 3)) % 4;
       setTab(tabs[i]);
       q(`#tab-${tab}`).focus();
@@ -519,7 +519,12 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
         await addLayer(elementSelection.mask, replacementId);
       if (b.id === "add-mask-layer") {
         if (!painter.hasMask) throw new Error(layerCopy.noMask);
-        await addLayer(maskFromAlpha(painter.canvas, style.invert), null, true);
+        const pending = selectedLayer();
+        await addLayer(
+          maskFromAlpha(painter.canvas, style.invert),
+          pending && !pending.mask ? pending.id : null,
+          true,
+        );
       }
       if (b.id === "randomize-layers") {
         effect = randomEffect();

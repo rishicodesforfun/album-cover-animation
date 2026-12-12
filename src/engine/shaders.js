@@ -14,7 +14,7 @@ uniform vec3 background, accent;
 uniform sampler2D u_plate, accumulation;
 uniform vec2 u_center;
 uniform vec4 u_bbox;
-uniform float u_time, u_intensity, u_seed, elementPass, needsPlate, feather;
+uniform float u_time, u_intensity, u_seed, elementPass, needsPlate, feather, postPass;
 #define u_tex image
 #define u_mask maskTex
 const float PI = 3.14159265359;
@@ -38,6 +38,7 @@ float elementMask(vec2 q) {
     + texture(u_mask,q+vec2(d.x,-d.y)).r + texture(u_mask,q+vec2(-d.x,d.y)).r)/8.;
 }
 vec4 sampleImage(vec2 p) {
+  if(postPass>.5) return texture(accumulation,clamp(p,vec2(0.),vec2(1.)));
   vec2 q=crop(p);
   vec4 c=texture(u_tex,clamp(q,vec2(0.),vec2(1.)));
   if(elementPass>.5) {

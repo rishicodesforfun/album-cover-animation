@@ -2,6 +2,24 @@ import { effects } from "../effects/index.js";
 import { vertex, header, footer } from "./shaders.js";
 import { getMask } from "./mask.js";
 
+const compositeGrade = {
+  id: "$composite-grade",
+  glsl: "vec4 effect(vec2 p) { return sampleImage(p); }",
+};
+const neutralGrade = {
+  brightness: 0,
+  contrast: 1,
+  saturation: 1,
+  hue: 0,
+  posterize: 0,
+  duotone: 0,
+  grain: 0,
+  vignette: 0,
+  aberration: 0,
+  scanlines: 0,
+  pixelSize: 1,
+};
+
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
@@ -114,7 +132,14 @@ export class Renderer {
     params,
     style,
     seconds,
-    { useMask = true, transparent = false, layer, accumulated, layers } = {},
+    {
+      useMask = true,
+      transparent = false,
+      layer,
+      accumulated,
+      layers,
+      postPass = false,
+    } = {},
   ) {
     if (!this.size || this.lost) return;
     if (layers) this.pruneLayers(layers);
@@ -126,25 +151,38 @@ export class Renderer {
       const [first, second] = this.renderTargets();
       let current = first,
         next = second;
+      const layerStyle = { ...style, ...neutralGrade };
       gl.bindFramebuffer(gl.FRAMEBUFFER, current.framebuffer);
-      this.render(effect, params, style, seconds, {
+      this.render(effect, params, layerStyle, seconds, {
         useMask,
         transparent: true,
       });
-      for (const [index, item] of visible.entries()) {
+      for (const item of visible) {
         const shader = effects.find(
           (candidate) => candidate.id === item.effectId,
         );
         if (!shader) continue;
-        const final = index === visible.length - 1;
-        gl.bindFramebuffer(gl.FRAMEBUFFER, final ? null : next.framebuffer);
-        this.render(shader, item.params, style, seconds, {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, next.framebuffer);
+        this.render(shader, item.params, layerStyle, seconds, {
           layer: item,
           accumulated: current.texture,
-          transparent: !final || transparent,
+          transparent: true,
         });
         [current, next] = [next, current];
       }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      this.render(
+        compositeGrade,
+        {},
+        { ...style, opacity: 1, blend: "normal", curve: "flat" },
+        seconds,
+        {
+          useMask: false,
+          transparent,
+          accumulated: current.texture,
+          postPass: true,
+        },
+      );
       return;
     }
     const g = this.gl,
@@ -190,7 +228,7 @@ export class Renderer {
       g.activeTexture(g.TEXTURE2);
       g.bindTexture(g.TEXTURE_2D, this.imageTexture);
       g.activeTexture(g.TEXTURE3);
-      g.bindTexture(g.TEXTURE_2D, this.imageTexture);
+      g.bindTexture(g.TEXTURE_2D, accumulated ?? this.imageTexture);
     }
     const aspect =
       this.canvas.width / this.canvas.height / (this.size[0] / this.size[1]);
@@ -202,7 +240,13 @@ export class Renderer {
       [1, phase, 1 - phase, 0.5 - 0.5 * Math.cos(phase * Math.PI * 2)][
         ["flat", "fade in", "fade out", "pulse"].indexOf(style.curve)
       ] ?? 1;
-    const loopTime = phase === 1 ? 0 : (phase * style.speed) % 1;
+    // Whole cycles close the loop. Fractional speeds redistribute the pace within each cycle.
+    const cycles = Math.max(1, Math.round(style.speed));
+    const oscillation = Math.sin(phase * Math.PI * 2) / (Math.PI * 2);
+    const loopTime =
+      phase === 1
+        ? 0
+        : (phase * cycles + oscillation * (style.speed - cycles)) % 1;
     const hex = style.background.match(/[a-f\d]{2}/gi) || ["0b", "0c", "10"];
     const values = {
       accent: this.accent,
@@ -226,6 +270,7 @@ export class Renderer {
       u_plate: 2,
       accumulation: 3,
       elementPass: Number(!!layer),
+      postPass: Number(postPass),
       needsPlate: Number(!!layer?.plate && effect.needsPlate),
       opacity: style.opacity * (layer?.opacity ?? 1),
       feather: layer?.feather ?? 0,
@@ -240,7 +285,9 @@ export class Renderer {
         "screen",
         "overlay",
         "difference",
-      ].indexOf(layer?.blend ?? style.blend),
+      ].indexOf(
+        layer?.blend && layer.blend !== "normal" ? layer.blend : style.blend,
+      ),
       curve: ["flat", "fade in", "fade out", "pulse"].indexOf(style.curve),
     };
     for (const [key, u] of uniforms) {

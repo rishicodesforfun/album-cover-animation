@@ -59,7 +59,7 @@ for (const [width, height] of [
     await page.screenshot({ path: artifact(`results-${width}`) });
     await page.getByRole("button", { name: /Midnight Drift/ }).click();
     await expect(page.locator("#preview")).toBeVisible();
-    await page.getByRole("link", { name: "Anim Album home" }).click();
+    await page.locator(".editor-header .wordmark").click();
     await page.getByRole("button", { name: "Try a sample cover" }).click();
     for (let i = 0; i < 3; i++) {
       await page.getByRole("tab", { name: "MASK", exact: true }).click();
@@ -145,9 +145,22 @@ test("layered renderer exports transparent PNG and GIF, plus WebM where supporte
       maxSize: 64,
       transparent: true,
     };
-    const png = await exportClip({ ...args, format: "png" });
-    const gif = await exportClip({ ...args, format: "gif" });
-    const frames = unzipSync(new Uint8Array(await png.arrayBuffer()));
+    const step = async (description, perform) => {
+      try {
+        return await perform();
+      } catch (error) {
+        throw new Error(description + ": " + error.message);
+      }
+    };
+    const png = await step("PNG export", () =>
+      exportClip({ ...args, format: "png" }),
+    );
+    const gif = await step("GIF export", () =>
+      exportClip({ ...args, format: "gif" }),
+    );
+    const frames = await step("PNG zip read", async () =>
+      unzipSync(new Uint8Array(await png.arrayBuffer())),
+    );
     const alpha = async (blob) => {
       const url = URL.createObjectURL(blob);
       try {
@@ -189,10 +202,10 @@ test("layered renderer exports transparent PNG and GIF, plus WebM where supporte
     return {
       error,
       count: Object.keys(frames).length,
-      png: await alpha(
-        new Blob([frames["frame-0001.png"]], { type: "image/png" }),
+      png: await step("PNG alpha decode", () =>
+        alpha(new Blob([frames["frame-0001.png"]], { type: "image/png" })),
       ),
-      gif: await alpha(gif),
+      gif: await step("GIF alpha decode", () => alpha(gif)),
       codec,
       videoWidth,
     };
@@ -203,4 +216,65 @@ test("layered renderer exports transparent PNG and GIF, plus WebM where supporte
   expect(outcome.png).toEqual([0, 255]);
   expect(outcome.gif).toEqual([0, 255]);
   if (outcome.codec) expect(outcome.videoWidth).toBe(64);
+});
+
+test("layer presets restore masks and can retain styles without regions", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Try a sample cover" }).click();
+  await page.getByRole("tab", { name: "MASK", exact: true }).click();
+  await page.getByRole("button", { name: "Focus mask canvas" }).click();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Add mask as layer" }).click();
+  await page.getByRole("button", { name: "Element 1", exact: true }).waitFor();
+  await page.locator('[data-suggestion="float"]').click();
+  await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+  await page.getByRole("button", { name: "Save locally" }).click();
+  const payload = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("anim-album:My preset")),
+  );
+  expect(payload.layers[0].effectId).toBe("float");
+  expect(payload.layers[0].mask).toMatch(/^data:image\/png;base64,/);
+  await page.getByRole("tab", { name: "ELEMENTS" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+  await page.getByRole("button", { name: "Load saved" }).click();
+  await expect(page.locator("#toast")).toHaveText("Preset loaded.");
+  await page.getByRole("tab", { name: "ELEMENTS" }).click();
+  await page.getByRole("button", { name: "Element 1", exact: true }).click();
+  await expect(
+    page.locator(".element-effects [data-effect=float]"),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Select region for this layer" }),
+  ).toHaveCount(0);
+  await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Reuse on a new image" }).check();
+  await page.getByRole("button", { name: "Load saved" }).click();
+  await expect(page.locator("#toast")).toContainText("Select new regions");
+  await page.getByRole("tab", { name: "ELEMENTS" }).click();
+  await page.getByRole("button", { name: "Element 1", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Select region for this layer" }),
+  ).toBeVisible();
+});
+
+test("blocked artwork offers a download link", async ({ page }) => {
+  await covers(page);
+  await page.route(
+    "https://images.mzstatic.com/test/1000x1000bb.png",
+    (route) => route.abort("failed"),
+  );
+  await page.goto("./");
+  await page
+    .getByRole("searchbox", { name: "Find a cover by song name" })
+    .fill("Midnight Drift");
+  await page.getByRole("button", { name: /Midnight Drift/ }).click();
+  await expect(page.locator("#cover-search [role=status]")).toContainText(
+    "Download it and drop it in",
+  );
+  await expect(
+    page.getByRole("link", { name: "Open artwork to download" }),
+  ).toHaveAttribute("href", /600x600bb/);
 });

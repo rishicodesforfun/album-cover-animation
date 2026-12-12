@@ -66,3 +66,20 @@ Remove-Item Env:TEST_BROWSER
 ```
 
 CI uses Playwright Chromium. Local default tests use installed Chrome. Real Safari and physical iOS/Android devices remain separate manual validation targets.
+
+## Cover search and layered export
+
+The updated app was tested on Windows. A live Chrome request to the iTunes search endpoint returned HTTP 200. A selected 1000px image from `is1-ssl.mzstatic.com` returned HTTP 200 with a readable CORS response. That result verifies one artwork host and asset; the UI retains the download path for other assets and providers. The responsive search screenshots use an intercepted fixture, so tests do not spend the provider's quota or save real cover art in the repo.
+
+The production preview downloaded SlimSAM from Hugging Face in Chrome. A keyboard point produced a mask and **Confirm** created an element layer. This verified local inference on the Windows test machine. Device selection and performance will vary with the browser and GPU.
+
+The layered export test checks a moved selection against an originally transparent image. PNG export produced 72 frames at 3 seconds × 24 fps. PNG and GIF preserved a fully transparent corner and a solid pixel in the moved selection.
+
+| Browser engine on Windows  | Layered WebM                           | Layered PNG and GIF |
+| -------------------------- | -------------------------------------- | ------------------- |
+| Chrome                     | VP9 recorded and decoded               | Alpha checks passed |
+| Firefox through Playwright | VP8 recorded and decoded               | Alpha checks passed |
+| WebKit through Playwright  | Windows build reported no WebM encoder | Alpha checks passed |
+| Safari on macOS or iOS     | Unverified                             | Unverified          |
+
+The WebM codec checks cover decoding the layered recording. PNG and GIF are the verified alpha formats. Actual Safari and physical devices were unavailable.
