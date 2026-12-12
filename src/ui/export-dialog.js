@@ -1,7 +1,14 @@
 import { exportClip, supportedWebM } from "../export/exporter.js";
 import { Select, Slider, Toggle, toast } from "./components.js";
 import { icon } from "./icons.js";
-export function exportDialog({ image, effect, params, style, onClose }) {
+export function exportDialog({
+  image,
+  effect,
+  params,
+  style,
+  layers,
+  onClose,
+}) {
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-label", "Export your animation");
   let format = "webm",
@@ -86,6 +93,7 @@ export function exportDialog({ image, effect, params, style, onClose }) {
         image,
         effect,
         params,
+        layers,
         style: options,
         format,
         transparent: q("[data-key=transparent]").checked,

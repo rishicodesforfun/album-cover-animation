@@ -33,6 +33,7 @@ export async function exportClip({
   image,
   effect,
   params,
+  layers,
   style,
   format,
   transparent = false,
@@ -53,7 +54,10 @@ export async function exportClip({
   renderer.setImage(image);
   const frames = Math.round(style.duration * style.fps),
     render = (i) =>
-      renderer.render(effect, params, style, i / style.fps, { transparent });
+      renderer.render(effect, params, style, i / style.fps, {
+        transparent,
+        layers,
+      });
   try {
     setExporting(true);
     if (format === "webm") {

@@ -1,7 +1,8 @@
 export class History {
-  constructor(initial) {
+  constructor(initial, clone = structuredClone) {
     this.items = [initial];
     this.index = 0;
+    this.clone = clone;
   }
   push(value) {
     if (JSON.stringify(this.items[this.index]) === JSON.stringify(value))
@@ -12,11 +13,11 @@ export class History {
     this.index = this.items.length - 1;
   }
   undo() {
-    if (this.index > 0) return structuredClone(this.items[--this.index]);
+    if (this.index > 0) return this.clone(this.items[--this.index]);
   }
   redo() {
     if (this.index < this.items.length - 1)
-      return structuredClone(this.items[++this.index]);
+      return this.clone(this.items[++this.index]);
   }
   get canUndo() {
     return this.index > 0;

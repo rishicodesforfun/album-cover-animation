@@ -4,7 +4,7 @@ export const content = {
     lead: "Drop in an album cover, pick an effect, export a 5-second clip. Your images stay in your browser.",
   },
   effects: {
-    eyebrow: "SIX WAYS TO MAKE A SCENE",
+    eyebrow: "24 ANIMATION STYLES",
     title: "Still art. New energy.",
     description:
       "From subtle movement to a small digital breakdown. Pick your frequency.",
@@ -21,7 +21,7 @@ export const content = {
       {
         icon: "spark",
         title: "A little control goes a long way.",
-        body: "Six effects, precise sliders, and masks. Make the whole cover move, or just a small part of it.",
+        body: "24 effects, precise sliders, and element layers. Give separate parts of the cover their own motion.",
       },
       {
         icon: "download",
@@ -79,6 +79,7 @@ export const coverCopy = {
 
 export const effectCopy = {
   search: "Filter effects by name",
+  placeholder: "Filter by name",
   category: "Effect category",
   filters: [
     ["", "All"],
@@ -88,4 +89,46 @@ export const effectCopy = {
     ["light", "Light"],
   ],
   empty: "No effects match this filter.",
+};
+
+export const layerCopy = {
+  whole: "Whole image",
+  element: "Element",
+  tab: "ELEMENTS",
+  select: "Select element",
+  reselect: "Select region for this layer",
+  confirm: "Confirm",
+  cancel: "Cancel",
+  negative: "Negative point",
+  instruction:
+    "Tap or click to include a region. Right-click, Alt-click, or turn on Negative point to exclude. Arrow keys move the crosshair and Enter adds a point.",
+  downloading: "Downloading the selection model, once, about 20 MB",
+  selecting: "Finding the selected region…",
+  ready: "Choose a point on the preview.",
+  failed:
+    "The selection model could not load or run. Use the brush or shape tools in Mask.",
+  noMask: "Select or paint a region first.",
+  limit: "The editor supports up to eight layers, including Whole image.",
+  building: "Preparing the selected region…",
+  duplicate: "Duplicate",
+  copy: "copy",
+  remove: "Delete",
+  hide: "Hide",
+  show: "Show",
+  moveUp: "Move up",
+  moveDown: "Move down",
+  name: "Layer name",
+  choose: "Layer effect",
+  opacity: "Layer opacity",
+  feather: "Layer feather",
+  blend: "Layer blend mode",
+  suggest: "Suggested",
+  randomize: "Randomize all layers",
+  addMask: "Add mask as layer",
+  needsSelection: "Select a region before this layer can animate.",
+  presetNote: "Masks match the image they were made for.",
+  reuse: "Reuse on a new image",
+  reselectNotice: "Layer styles loaded. Select new regions in Elements.",
+  invalidPreset:
+    "This layer preset is too large or contains an unreadable mask.",
 };

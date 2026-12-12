@@ -136,21 +136,48 @@ async function openCover(cover, signal) {
 }
 
 export function mountCoverSearch(root, select) {
-  root.innerHTML = `<label class="control">${copy.label}<input type="search" placeholder="${copy.placeholder}"></label><p class="inline-error" role="status"></p><div class="cover-results"></div><p class="keyboard-note cover-rights" hidden>${copy.rights}</p>`;
+  root.innerHTML = `<label class="control">${copy.label}<input type="search" aria-label="${copy.label}" placeholder="${copy.placeholder}"></label><p class="inline-error" role="status"></p><div class="cover-results"></div><p class="keyboard-note cover-rights" hidden>${copy.rights}</p>`;
   const input = root.querySelector("input"),
     message = root.querySelector("[role=status]");
   const results = root.querySelector(".cover-results"),
     rights = root.querySelector(".cover-rights");
   let timer,
     pending,
+    artworkRequest,
     covers = [];
+  const urls = new Set();
+  const images = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      images.unobserve(target);
+      const signal = pending.signal;
+      fetch(target.dataset.art, { mode: "cors", cache: "no-store", signal })
+        .then((response) => (response.ok ? response.blob() : null))
+        .then((blob) => {
+          if (!blob || !target.isConnected) return;
+          const url = URL.createObjectURL(blob);
+          urls.add(url);
+          target.src = url;
+        })
+        .catch(() => {});
+    }
+  });
+  function releaseThumbnails() {
+    images.disconnect();
+    for (const url of urls) URL.revokeObjectURL(url);
+    urls.clear();
+  }
   function notice(text, announce = true) {
+    if (!text && document.querySelector("#toast")?.textContent === copy.loading)
+      toast("");
     message.textContent = text;
     if (text && announce) toast(text);
   }
   input.oninput = () => {
     clearTimeout(timer);
     pending?.abort();
+    artworkRequest?.abort();
+    releaseThumbnails();
     results.replaceChildren();
     rights.hidden = true;
     notice("");
@@ -171,9 +198,12 @@ export function mountCoverSearch(root, select) {
         results.innerHTML = covers
           .map(
             (cover, i) =>
-              `<button type="button" data-cover="${i}"><img src="${escapeHTML(cover.art)}" loading="lazy" alt="" referrerpolicy="no-referrer"><strong>${escapeHTML(cover.title)}</strong><span>${escapeHTML(cover.artist || "")}</span><span>${escapeHTML(cover.album || "")}</span></button>`,
+              `<button type="button" data-cover="${i}"><img data-art="${escapeHTML(cover.art)}" alt=""><strong>${escapeHTML(cover.title)}</strong><span>${escapeHTML(cover.artist || "")}</span><span>${escapeHTML(cover.album || "")}</span></button>`,
           )
           .join("");
+        results
+          .querySelectorAll("img")
+          .forEach((image) => images.observe(image));
         rights.hidden = !covers.length;
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -186,8 +216,8 @@ export function mountCoverSearch(root, select) {
     const button = event.target.closest("[data-cover]");
     if (!button) return;
     const cover = covers[button.dataset.cover];
-    pending?.abort();
-    const controller = (pending = new AbortController());
+    artworkRequest?.abort();
+    const controller = (artworkRequest = new AbortController());
     try {
       notice(copy.loading, false);
       const image = await openCover(
@@ -209,5 +239,7 @@ export function mountCoverSearch(root, select) {
   return () => {
     clearTimeout(timer);
     pending?.abort();
+    artworkRequest?.abort();
+    releaseThumbnails();
   };
 }

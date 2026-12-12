@@ -11,25 +11,38 @@ export function thumbnails(root, image, onError) {
     renderer.setImage(image);
   } catch (e) {
     onError?.(e);
-    return () => {};
+    return Object.assign(() => {}, { refresh() {} });
   }
-  const targets = [...root.querySelectorAll("[data-thumbnail]")].map(
-    (canvas) => ({
-      canvas,
-      ctx: canvas.getContext("2d"),
-      effect: effects.find((e) => e.id === canvas.dataset.thumbnail),
-    }),
-  );
+  const tracked = new Map();
   const visible = new Set();
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries)
-        if (e.isIntersecting) visible.add(e.target);
-        else visible.delete(e.target);
-    },
-    { rootMargin: "100px" },
-  );
-  targets.forEach((t) => io.observe(t.canvas));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries)
+      if (e.isIntersecting) visible.add(e.target);
+      else visible.delete(e.target);
+  });
+  let targets = [];
+  function refresh() {
+    const canvases = new Set(root.querySelectorAll("[data-thumbnail]"));
+    for (const canvas of tracked.keys()) {
+      if (canvases.has(canvas)) continue;
+      io.unobserve(canvas);
+      visible.delete(canvas);
+      tracked.delete(canvas);
+    }
+    for (const canvas of canvases) {
+      if (tracked.has(canvas)) continue;
+      const effect = effects.find((e) => e.id === canvas.dataset.thumbnail);
+      tracked.set(canvas, {
+        canvas,
+        ctx: canvas.getContext("2d"),
+        effect,
+        params: effectDefaults(effect),
+      });
+      io.observe(canvas);
+    }
+    targets = [...tracked.values()];
+  }
+  refresh();
   let frame,
     last = 0,
     cursor = 0;
@@ -44,7 +57,7 @@ export function thumbnails(root, image, onError) {
         try {
           renderer.render(
             target.effect,
-            effectDefaults(target.effect),
+            target.params,
             defaults,
             reduced.matches ? 1.25 : (t / 1000) % 5,
             { useMask: false },
@@ -63,9 +76,10 @@ export function thumbnails(root, image, onError) {
     frame = requestAnimationFrame(draw);
   };
   frame = requestAnimationFrame(draw);
-  return () => {
+  const stop = () => {
     cancelAnimationFrame(frame);
     io.disconnect();
     renderer.dispose();
   };
+  return Object.assign(stop, { refresh });
 }

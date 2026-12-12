@@ -2,7 +2,7 @@ import { effectCopy as copy } from "./content.js";
 
 export function effectFilter() {
   return `<div class="effect-filter">
-    <input type="search" aria-label="${copy.search}" placeholder="${copy.search}">
+    <input type="search" aria-label="${copy.search}" placeholder="${copy.placeholder}">
     <div class="effect-chips" role="group" aria-label="${copy.category}">
       ${copy.filters.map(([tag, label]) => `<button type="button" data-tag="${tag}" aria-pressed="${!tag}">${label}</button>`).join("")}
     </div>
