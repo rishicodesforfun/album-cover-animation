@@ -83,9 +83,43 @@ export function exportDialog({
   const status = q(".export-status");
   const error = q("#export-error");
   const cancel = q("#cancel-export");
+  let resultDialog, frameUrl;
+
+  function closeResult() {
+    resultDialog?.remove();
+    resultDialog = null;
+    if (frameUrl) URL.revokeObjectURL(frameUrl);
+    frameUrl = null;
+    dialog.append(download);
+    download.hidden = true;
+  }
+
+  function showResult(firstFrame) {
+    resultDialog = Modal("Export complete", `
+      <div class="dialog-head"><h2>Export complete</h2>${Button({ label: "Close preview", glyph: "close", iconOnly: true })}</div>
+      <div class="result-layout"><figure></figure><div class="result-actions"></div></div>`);
+    resultDialog.classList.add("glass", "glass-3", "export-result");
+    const media = document.createElement(format === "webm" ? "video" : "img");
+    if (media instanceof HTMLVideoElement) {
+      media.controls = media.muted = media.playsInline = true;
+      media.autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } else media.alt = firstFrame ? "First exported frame" : "Exported animation";
+    if (firstFrame) frameUrl = URL.createObjectURL(firstFrame);
+    media.src = frameUrl || url;
+    resultDialog.querySelector("figure").append(media);
+    resultDialog.querySelector(".result-actions").append(download);
+    const dismiss = () => {
+      closeResult();
+      start.focus();
+    };
+    resultDialog.querySelector("button").onclick = dismiss;
+    resultDialog.oncancel = (event) => { event.preventDefault(); dismiss(); };
+    resultDialog.showModal();
+  }
 
   function close() {
     controller?.abort();
+    if (resultDialog) closeResult();
     if (url) URL.revokeObjectURL(url);
     let currentHover = initialHover ?? null;
     try {
@@ -168,7 +202,7 @@ export function exportDialog({
     });
     update();
     try {
-      let blob, filename, label;
+      let blob, filename, label, firstFrame;
       if (mode === "website") {
         const { embedPackage } = await import("../embed/package.js");
         const result = await embedPackage({
@@ -195,6 +229,7 @@ export function exportDialog({
           aspect: q("[data-key=aspect]").value,
         };
         blob = await exportClip({
+          onFirstFrame: (frame) => { firstFrame = frame; },
           image,
           effect,
           params,
@@ -220,6 +255,7 @@ export function exportDialog({
       download.download = filename;
       download.textContent = label;
       download.hidden = false;
+      if (mode === "media") showResult(firstFrame);
       download.focus();
     } catch (problem) {
       if (!dialog.isConnected) return;

@@ -93,15 +93,6 @@ export function editor(
   renderer.setImage(image);
   const tint = coverGlow(q(".preview-area"));
   tint(image);
-  const narrow = matchMedia("(max-width: 899px)");
-  const exportButton = q("#export");
-  function positionExport() {
-    q(narrow.matches ? "#mobile-export" : ".editor-actions").append(
-      exportButton,
-    );
-  }
-  positionExport();
-  narrow.addEventListener("change", positionExport);
   canvas.addEventListener("renderererror", (e) => fail(new Error(e.detail)));
   const painter = new MaskPainter(overlay, image, () => commit());
   const selectionOverlay = q("#selection-overlay");
@@ -632,7 +623,6 @@ export function editor(
     scene.destroy();
     stopDrop();
     playback.destroy();
-    narrow.removeEventListener("change", positionExport);
     closeExport?.();
     changeImage.destroy();
     picker.destroy();

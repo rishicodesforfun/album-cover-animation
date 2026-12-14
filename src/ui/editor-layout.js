@@ -24,7 +24,6 @@ export function editorLayout() {
           ${Button({ id: "change-image", label: "Change image", variant: "ghost" })}
           ${Button({ id: "undo", label: "Undo", glyph: "undo", iconOnly: true, title: "Undo (Ctrl+Z)" })}
           ${Button({ id: "redo", label: "Redo", glyph: "redo", iconOnly: true, title: "Redo (Ctrl+Shift+Z)" })}
-          ${Button({ id: "export", label: "Export", glyph: "download", variant: "primary" })}
         </div>
         <input id="change-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
       </header>
@@ -46,6 +45,7 @@ export function editorLayout() {
             <button id="play" class="icon-only" aria-label="Pause animation" title="Pause animation"></button>
             <input id="scrubber" type="range" aria-label="Timeline" min="0" max="5" step=".01" value="0">
             <span class="time" id="time-readout"></span>
+            ${Button({ id: "export", label: "Export", glyph: "download", variant: "primary" })}
           </div>
           <p class="style-mobile-cue">Scroll down to preview effects ↓</p>
           <div class="preview-controls">
@@ -64,7 +64,6 @@ export function editorLayout() {
           </div>
         </aside>
       </div>
-      <div id="mobile-export"></div>
       <div class="drop-overlay glass glass-3" hidden><strong>Drop to replace</strong></div>
     </main>`;
 }

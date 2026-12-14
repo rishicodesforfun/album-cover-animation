@@ -160,17 +160,6 @@ dialog .tabs button {
 dialog .tabs button[aria-selected="true"] {
   background: var(--ui-gradient);
 }
-#mobile-export {
-  position: fixed;
-  z-index: 35;
-  inset: auto var(--gutter) calc(12px + env(safe-area-inset-bottom));
-}
-#mobile-export:empty {
-  display: none;
-}
-#mobile-export #export {
-  width: 100%;
-}
 .refraction .editor-header {
   -webkit-backdrop-filter: url("#phanim-refraction") blur(var(--glass-blur))
     saturate(160%) brightness(1.05);

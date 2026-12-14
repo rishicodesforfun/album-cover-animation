@@ -258,6 +258,7 @@ test("WebM dialog produces a decodable download", async ({ page }) => {
   await page.getByRole("button", { name: "Export clip" }).click();
   const download = page.locator("#download");
   await expect(download).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("dialog", { name: "Export complete" }).locator("video")).toBeVisible();
   const result = await download.evaluate(async (a) => {
     const response = await fetch(a.href);
     const blob = await response.blob();
@@ -273,6 +274,12 @@ test("WebM dialog produces a decodable download", async ({ page }) => {
   expect(result.size).toBeGreaterThan(1000);
   expect(result.width).toBe(1080);
   expect(result.height).toBe(1080);
+  await page.getByRole("button", { name: "Close preview" }).click();
+  await page.getByRole("button", { name: "Close export" }).click();
+  await page.goBack();
+  await expect(page.locator("#sample")).toBeVisible();
+  await page.goForward();
+  await expect(page.locator("#preview")).toBeVisible();
 });
 
 test("transparent GIF and PNG preserve alpha; cancel releases export ownership", async ({

@@ -40,6 +40,7 @@ export async function exportClip({
   signal,
   onProgress = () => {},
   onCodec = () => {},
+  onFirstFrame,
   maxSize,
 }) {
   abort(signal);
@@ -138,6 +139,7 @@ export async function exportClip({
             abort(signal);
             render(i);
             const blob = await png(canvas);
+            if (i === 0) onFirstFrame?.(blob);
             const file = new ZipPassThrough(
               `frame-${String(i + 1).padStart(4, "0")}.png`,
             );

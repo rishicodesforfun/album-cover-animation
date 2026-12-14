@@ -16,6 +16,12 @@ initializeGlass();
 const root = document.querySelector("#app");
 let cleanup;
 let opening = 0;
+let lastPhoto;
+history.replaceState({ screen: "home" }, "");
+window.addEventListener("popstate", () => {
+  if (history.state?.screen === "editor" && lastPhoto) open(...lastPhoto);
+  else home();
+});
 function home() {
   opening++;
   cleanup?.();
@@ -28,7 +34,9 @@ async function open(image, effect, preset, intent) {
     const { editor } = await import("./ui/editor.js");
     if (request !== opening) return;
     cleanup?.();
-    cleanup = editor(root, image, effect, home, preset, intent);
+    cleanup = editor(root, image, effect, () => history.back(), preset, intent);
+    lastPhoto = [image, effect, preset, intent];
+    if (history.state?.screen !== "editor") history.pushState({ screen: "editor" }, "");
     window.scrollTo(0, 0);
   } catch (e) {
     if (request !== opening) return;
