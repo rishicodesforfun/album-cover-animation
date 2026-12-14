@@ -1,7 +1,7 @@
 export const coverCopy = {
   label: "Find a cover by song name",
   placeholder: "song or album name, artist optional",
-  loading: "Searching for covers?",
+  loading: "Searching for covers…",
   empty: "No covers found. Try including the artist name.",
   network: "Cover search is unavailable. Check your connection or try again.",
   limited: "Search limit reached. Try again in a minute.",
@@ -10,7 +10,7 @@ export const coverCopy = {
   rights:
     "Artwork belongs to its rights holders. Use it only where you have the right to.",
   privacy:
-    "Your images are never uploaded. Searching sends your search text to Apple?s iTunes Search API and, when needed, MusicBrainz. Cover images load from Apple?s and the Cover Art Archive?s servers, and the selection model downloads once from Hugging Face.",
+    "Your images are never uploaded. Searching sends your search text to Apple’s iTunes Search API and, when needed, MusicBrainz. Cover images load from Apple’s and the Cover Art Archive’s servers, and the selection model downloads once from Hugging Face.",
   change: "Change image",
   upload: "Upload an image",
   close: "Close",

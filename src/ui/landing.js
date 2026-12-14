@@ -6,8 +6,6 @@ import {
   sceneMarkup,
   sceneControls,
 } from "./scene-controls.js";
-import { mountGallery } from "./effect-gallery.js";
-import { mountShowcase } from "./showcase.js";
 import { coverCopy } from "./content.js";
 import { icon } from "./icons.js";
 import { generatedCover } from "../showcase/covers.js";
@@ -21,11 +19,6 @@ function command(label) {
   return `<div class="command-bar glass glass-2"><div class="command-search"></div>
     ${Button({ label, glyph: "upload", variant: "primary" })}</div>`;
 }
-const formats = [
-  ["WebM", "A video clip for websites."],
-  ["GIF", "A loop that plays in most apps."],
-  ["PNG frames", "A lossless sequence for editing."],
-];
 const demo = "./embed-demo/";
 const site = new URL(import.meta.env.BASE_URL, document.baseURI);
 const demoCode = embedCode(
@@ -72,14 +65,6 @@ export function landing(root, open) {
           <pre><code>${escapeHTML(demoCode)}</code></pre>
         </figure>
         ${sceneControls}
-      </section>
-      <div id="showcase"></div>
-      <section class="section export-strip" aria-label="Export formats">
-        <div class="format-grid">${formats.map(([name, copy]) => `<article class="glass glass-2"><h3>${name}</h3><p>${copy}</p></article>`).join("")}</div>
-        <p>Use PNG frames for lossless transparency.</p>
-      </section>
-      <section class="section closing-section">
-        <div class="closing glass glass-2"><h2>Make an image move on your site.</h2>${command("Upload")}</div>
       </section>
     </main>
     <footer class="footer">${wordmark}<div><p>${coverCopy.privacy}</p><p>${coverCopy.rights}</p></div>
@@ -138,8 +123,6 @@ export function landing(root, open) {
     });
   });
   const stopScene = mountSceneControls(q(".hero"));
-  const stopReel = mountShowcase(q("#showcase"), open);
-  const stopGallery = mountGallery(q("#browse-effects"), open, fail);
   const fileDrag = (event) => event.dataTransfer?.types.includes("Files");
   function enter(event) {
     if (!fileDrag(event)) return;
@@ -176,27 +159,10 @@ export function landing(root, open) {
   }
   window.addEventListener("scroll", nav, { passive: true });
   nav();
-  const reveal = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add("revealed");
-          reveal.unobserve(entry.target);
-        }
-    },
-    { threshold: 0.08 },
-  );
-  root.querySelectorAll(".format-grid article, .closing").forEach((item, i) => {
-    item.style.setProperty("--reveal-delay", `${(i % 3) * 70}ms`);
-    reveal.observe(item);
-  });
   return () => {
     mounted = false;
     stops.forEach((stop) => stop());
     stopScene();
-    stopReel();
-    stopGallery();
-    reveal.disconnect();
     window.removeEventListener("scroll", nav);
     for (const [name, listener] of listeners)
       window.removeEventListener(name, listener);

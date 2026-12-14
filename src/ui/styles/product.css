@@ -39,7 +39,7 @@
   min-height: 100svh;
   display: grid;
   align-items: center;
-  padding: 128px var(--gutter) 168px;
+  padding: 128px var(--gutter) 80px;
   border: 0;
   overflow: visible;
 }
@@ -165,8 +165,8 @@
 }
 .footer {
   max-width: var(--container);
-  border: 0;
-  padding: 0 var(--gutter) 40px;
+  border-top: 1px solid var(--border);
+  padding: 40px var(--gutter);
   align-items: flex-start;
 }
 .footer p + p {

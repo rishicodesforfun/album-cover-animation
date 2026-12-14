@@ -5,6 +5,7 @@ import { icon } from "./icons.js";
 
 export function mountPlayback(root, duration, draw, onError) {
   const play = root.querySelector("#play");
+  const preview = root.querySelector("#preview");
   const scrubber = root.querySelector("#scrubber");
   const readout = root.querySelector("#time-readout");
   const loop = root.querySelector("#loop");
@@ -71,6 +72,7 @@ export function mountPlayback(root, duration, draw, onError) {
     frame = requestAnimationFrame(tick);
   }
   play.onclick = toggle;
+  if (preview) preview.onclick = toggle;
   scrubber.oninput = () => {
     time = Number(scrubber.value);
     setPlaying(false);
@@ -97,6 +99,8 @@ export function mountPlayback(root, duration, draw, onError) {
     },
     destroy() {
       cancelAnimationFrame(frame);
+      play.onclick = null;
+      if (preview) preview.onclick = null;
       reduced.removeEventListener("change", preference);
     },
   };

@@ -27,7 +27,9 @@ for (const [width, height] of widths) {
       "Make any photo interactive.",
     );
     await expect(
-      page.locator("#effects, #how, #faq, .effect-bento"),
+      page.locator(
+        "#effects, #how, #faq, .effect-bento, #showcase, .export-strip, .closing-section",
+      ),
     ).toHaveCount(0);
     const shoot = async (name, locator) => {
       if (width === 768) return;
@@ -42,16 +44,7 @@ for (const [width, height] of widths) {
       await page.screenshot({ path: `${folder}/${name}-${width}.png` });
     };
     await shoot("landing");
-    await shoot("reel", page.locator(".reel-frame"));
-    await page.getByRole("button", { name: "Browse effects" }).click();
-    await expect(
-      page
-        .getByRole("dialog", { name: "Browse effects" })
-        .locator("[data-effect]"),
-    ).toHaveCount(24);
-    await shoot("effects-modal");
-    await page.getByRole("button", { name: "Close effects" }).click();
-    await shoot("closing", page.locator(".closing"));
+    await shoot("embed-demo", page.locator(".embed-demo"));
     const input = page.locator(".hero").getByRole("combobox");
     await input.scrollIntoViewIfNeeded();
     await input.fill("Evening");
