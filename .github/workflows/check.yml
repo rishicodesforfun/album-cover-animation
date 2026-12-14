@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: node scripts/contrast-check.mjs
       - run: npm run build
       - run: npm test
         env:

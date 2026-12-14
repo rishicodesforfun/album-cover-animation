@@ -1,6 +1,6 @@
-# Anim Album
+# phanim
 
-A static, browser-only album cover animator. Upload PNG, JPG, or WEBP art, pick from 24 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
+A browser-only photo animator for website backgrounds and covers. Upload PNG, JPG, or WEBP art, pick from 24 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
 
 Your images are never uploaded. Cover search sends search text to [Apple's iTunes Search API](https://performance-partners.apple.com/search-api) and to MusicBrainz when Apple has no matches or is unreachable. Artwork comes from those providers and the Cover Art Archive. Selecting an element downloads the [SlimSAM model](https://huggingface.co/Xenova/slimsam-77-uniform) from Hugging Face on demand. The model uses the browser's cache and inference runs locally. Artwork belongs to its rights holders. Use it only where you have the right to.
 
@@ -94,6 +94,12 @@ effects.push(myEffect);
 ```
 
 No UI changes are needed. Parameters become numeric shader uniforms. Select parameters use an `options` array and numeric indices. Shared uniforms include `u_tex`, `u_mask`, `u_plate`, `u_time`, `u_intensity`, `u_center`, `u_bbox`, and `u_seed`. Return RGBA from `effect(vec2 p)`. Prefer `sampleImage` for image sampling so source crop and transformed mask coverage follow the same coordinates. `needsPlate` exposes a filled background where an element moves. Use closed cycles in `u_time` for seamless effects.
+
+## Theming
+
+Ink and Paper follow the system preference until you choose a theme using the header toggle. Set the accent in the corresponding block in `src/ui/styles/tokens.css`. Update the hover, text, soft, and focus variants as needed and run `node scripts/contrast-check.mjs`.
+
+To add a theme, copy a theme block, change its `data-theme` name and colors, then add the name to the choices in `src/ui/theme.js` and the contrast check.
 
 ## Cover search
 

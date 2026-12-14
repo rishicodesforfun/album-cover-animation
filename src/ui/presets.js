@@ -8,7 +8,7 @@ export function validatePreset(input) {
     input.version !== 1 ||
     !effects.some((e) => e.id === input.effect)
   )
-    throw new Error("This is not an Anim Album preset.");
+    throw new Error("Choose a valid phanim preset.");
   const effect = effects.find((e) => e.id === input.effect),
     params = effectDefaults(effect),
     style = { ...defaults };
@@ -43,7 +43,7 @@ export function downloadJSON(data) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "anim-album-preset.json";
+  a.download = "phanim-preset.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

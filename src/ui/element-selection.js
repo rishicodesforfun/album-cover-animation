@@ -17,7 +17,7 @@ export function createSelection(overlay, painter, getImage, update, fail) {
     progress = 0;
   const ctx = overlay.getContext("2d");
   const accent = getComputedStyle(document.documentElement)
-    .getPropertyValue("--lime")
+    .getPropertyValue("--accent")
     .trim();
   const negative = () =>
     overlay.closest(".editor").querySelector("[data-key=negativePoint]")

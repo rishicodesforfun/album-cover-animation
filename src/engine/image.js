@@ -33,19 +33,19 @@ export function sampleCover(size = 1080) {
   x.scale(s, s);
   const color = (n) =>
     getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const dark = color("--void-black"),
-    lime = color("--lime"),
-    bone = color("--bone");
+  const dark = color("--sample-ink"),
+    light = color("--sample-text");
   const grad = x.createLinearGradient(0, 0, 1080, 1080);
-  grad.addColorStop(0, lime);
-  grad.addColorStop(1, dark);
+  grad.addColorStop(0, color("--sample-indigo"));
+  grad.addColorStop(0.52, color("--sample-magenta"));
+  grad.addColorStop(1, color("--sample-coral"));
   x.fillStyle = grad;
   x.fillRect(0, 0, 1080, 1080);
   x.save();
   x.translate(540, 500);
   x.rotate(-0.35);
   for (let i = 12; i > 0; i--) {
-    x.strokeStyle = i % 2 ? dark : bone;
+    x.strokeStyle = i % 2 ? dark : light;
     x.lineWidth = 22;
     x.beginPath();
     x.ellipse(0, 0, 40 + i * 30, 50 + i * 26, 0, 0, Math.PI * 2);
@@ -54,10 +54,10 @@ export function sampleCover(size = 1080) {
   x.restore();
   x.fillStyle = dark;
   x.fillRect(55, 55, 220, 45);
-  x.fillStyle = bone;
+  x.fillStyle = light;
   x.font = "500 21px monospace";
   x.fillText("AA / STUDY 001", 70, 85);
-  x.fillStyle = bone;
+  x.fillStyle = light;
   x.font = "800 113px sans-serif";
   x.fillText("AFTER", 54, 900);
   x.fillText("HOURS", 54, 1008);

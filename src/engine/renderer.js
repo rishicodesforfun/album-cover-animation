@@ -37,11 +37,6 @@ export class Renderer {
     this.layerTextures = new Map();
     this.targets = [];
     this.maskRevision = -1;
-    this.accent = getComputedStyle(document.documentElement)
-      .getPropertyValue("--lime")
-      .trim()
-      .match(/[a-f\d]{2}/gi)
-      .map((v) => parseInt(v, 16) / 255);
     this.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferData(
@@ -247,9 +242,20 @@ export class Renderer {
       phase === 1
         ? 0
         : (phase * cycles + oscillation * (style.speed - cycles)) % 1;
-    const hex = style.background.match(/[a-f\d]{2}/gi) || ["0b", "0c", "10"];
+    const root = document.documentElement;
+    if (!this.palette || this.theme !== root.dataset.theme) {
+      this.theme = root.dataset.theme;
+      const css = getComputedStyle(root);
+      const read = (key) => css.getPropertyValue(key).match(/[a-f\d]{2}/gi);
+      this.palette = {
+        accent: read("--accent").map((v) => parseInt(v, 16) / 255),
+        background: read("--bg"),
+      };
+    }
+    const hex =
+      style.background.match(/[a-f\d]{2}/gi) || this.palette.background;
     const values = {
-      accent: this.accent,
+      accent: this.palette.accent,
       ...style,
       ...params,
       image: 0,

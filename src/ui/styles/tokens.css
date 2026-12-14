@@ -1,15 +1,77 @@
 :root {
-  --void-black: #101611;
-  --coal: #19221a;
-  --graphite: #233127;
-  --bone: #f7f1e5;
-  --ash: #b4bead;
-  --lime: #f2d58b;
-  --lime-deep: #e5c273;
-  --hairline: #3b483a;
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
-  --display: "Archivo Variable", sans-serif;
-  --mono: "IBM Plex Mono", monospace;
+  --display: "Geist Variable", sans-serif;
+  --mono: "Geist Mono Variable", monospace;
+  --container: 1120px;
+  --section-space: 112px;
+  --gutter: 32px;
+  --header-size: 64px;
+  --control-size: 44px;
+  --control-dense: 40px;
+  --radius: 12px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+  --motion: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sample-indigo: #3d30b6;
+  --sample-magenta: #8d2078;
+  --sample-coral: #df665d;
+  --sample-ink: #25164d;
+  --sample-text: #ffffff;
+  --neutral-black: #000000;
+  --neutral-white: #ffffff;
+}
+:root,
+[data-theme="ink"] {
   color-scheme: dark;
+  --bg: #0a0a0f;
+  --bg-raised: #101016;
+  --surface: #15151c;
+  --surface-hover: #1c1c25;
+  --border: #272731;
+  --border-strong: #363643;
+  --text: #f5f5f7;
+  --text-muted: #a3a3b0;
+  --text-faint: #898997;
+  --accent: #7160ff;
+  --accent-hover: #8173ff;
+  --accent-contrast: #080610;
+  --accent-text: #a79bff;
+  --accent-soft: rgba(113, 96, 255, 0.14);
+  --focus: #a79bff;
+  --danger: #ff6b6b;
+  --success: #3ddc97;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --bg-raised: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #f1f0ec;
+  --border: #e6e4de;
+  --border-strong: #d3d0c8;
+  --text: #131316;
+  --text-muted: #5a5a66;
+  --text-faint: #646471;
+  --accent: #5b49f2;
+  --accent-hover: #4a39dc;
+  --accent-contrast: #ffffff;
+  --accent-text: #4736ca;
+  --accent-soft: rgba(91, 73, 242, 0.08);
+  --focus: #5b49f2;
+  --danger: #b12634;
+  --success: #146b49;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+@media (max-width: 899px) {
+  :root {
+    --section-space: 80px;
+    --gutter: 24px;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --section-space: 56px;
+    --gutter: 20px;
+  }
 }

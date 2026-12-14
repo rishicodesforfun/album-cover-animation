@@ -4,6 +4,8 @@ import "./ui/styles/mobile.css";
 import { landing } from "./ui/landing.js";
 import { editor } from "./ui/editor.js";
 import { toast } from "./ui/components.js";
+import { initializeTheme } from "./ui/theme.js";
+initializeTheme();
 const root = document.querySelector("#app");
 let cleanup;
 function home() {

@@ -110,7 +110,7 @@ export function exportDialog({
       url = URL.createObjectURL(blob);
       const link = q("#download");
       link.href = url;
-      link.download = `anim-album-${effect.id}.${format === "png" ? "zip" : format}`;
+      link.download = `phanim-${effect.id}.${format === "png" ? "zip" : format}`;
       link.textContent = `Download ${format === "png" ? "ZIP" : format.toUpperCase()} · ${(blob.size / 1048576).toFixed(1)} MB`;
       link.hidden = false;
       q(".export-status").textContent = "DONE · Your cover has places to be.";

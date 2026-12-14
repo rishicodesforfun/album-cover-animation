@@ -11,8 +11,8 @@ export function dotField(canvas) {
     h,
     pointer = { x: -1000, y: -1000 };
   const style = getComputedStyle(document.documentElement),
-    ash = style.getPropertyValue("--ash").trim(),
-    lime = style.getPropertyValue("--lime").trim();
+    ash = style.getPropertyValue("--text-muted").trim(),
+    lime = style.getPropertyValue("--accent").trim();
   const draw = (t) => {
     ctx.clearRect(0, 0, w, h);
     for (const d of dots) {

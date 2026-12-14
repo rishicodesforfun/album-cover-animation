@@ -18,9 +18,11 @@ export const defaults = {
   blend: "normal",
   curve: "flat",
   seed: 1,
-  background: getComputedStyle(document.documentElement)
-    .getPropertyValue("--void-black")
-    .trim(),
+  get background() {
+    return getComputedStyle(document.documentElement)
+      .getPropertyValue("--bg")
+      .trim();
+  },
   aspect: "1:1",
   invert: false,
   feather: 0,

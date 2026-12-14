@@ -169,7 +169,7 @@ export class MaskPainter {
     t.drawImage(this.canvas, 0, 0);
     t.globalCompositeOperation = "source-in";
     t.fillStyle = getComputedStyle(document.documentElement)
-      .getPropertyValue("--lime")
+      .getPropertyValue("--accent")
       .trim();
     t.fillRect(0, 0, tint.width, tint.height);
     x.globalAlpha = 0.25;

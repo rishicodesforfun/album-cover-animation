@@ -1,6 +1,6 @@
 export const content = {
   hero: {
-    eyebrow: "ANIM ALBUM: RUNS IN YOUR BROWSER",
+    eyebrow: "RUNS IN YOUR BROWSER",
     lead: "Drop in an album cover, pick an effect, export a 5-second clip. Your images stay in your browser.",
   },
   effects: {

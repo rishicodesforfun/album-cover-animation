@@ -10,8 +10,8 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.2.0",
-    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",
     "fflate": "^0.8.2",
     "gifenc": "^1.0.3"

@@ -31,9 +31,6 @@
   .hero h1 {
     font-size: clamp(48px, 7.2vw, 66px);
   }
-  .section {
-    padding: 64px 24px;
-  }
   .effect-grid {
     gap: 12px;
   }
@@ -113,7 +110,7 @@
     order: 1;
     padding: 18px 20px;
     border: 0;
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
   }
   .effects-rail > .eyebrow {
     margin-bottom: 12px;
@@ -140,7 +137,7 @@
   .control-panel {
     order: 2;
     border-left: 0;
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
     border-radius: 4px 4px 0 0;
   }
   .tabs {
@@ -243,9 +240,6 @@
     margin-top: 48px;
     margin-bottom: 0;
   }
-  .section {
-    padding: 64px 20px;
-  }
   .section-head {
     display: block;
   }
@@ -267,7 +261,7 @@
     gap: 34px;
   }
   .why-card {
-    border-bottom: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 28px;
   }
   .why-card:last-child {
