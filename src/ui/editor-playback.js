@@ -6,6 +6,7 @@ import { icon } from "./icons.js";
 export function mountPlayback(root, duration, draw, onError) {
   const play = root.querySelector("#play");
   const preview = root.querySelector("#preview");
+  const pulse = root.querySelector(".preview-pulse");
   const scrubber = root.querySelector("#scrubber");
   const readout = root.querySelector("#time-readout");
   const loop = root.querySelector("#loop");
@@ -72,7 +73,15 @@ export function mountPlayback(root, duration, draw, onError) {
     frame = requestAnimationFrame(tick);
   }
   play.onclick = toggle;
-  if (preview) preview.onclick = toggle;
+  if (preview)
+    preview.onclick = () => {
+      toggle();
+      if (!pulse) return;
+      pulse.innerHTML = icon(playing ? "play" : "pause");
+      pulse.classList.remove("show");
+      void pulse.offsetWidth;
+      pulse.classList.add("show");
+    };
   scrubber.oninput = () => {
     time = Number(scrubber.value);
     setPlaying(false);

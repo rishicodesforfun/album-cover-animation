@@ -1,11 +1,23 @@
 .editor {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
   animation: none;
+}
+.editor .scene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.editor #signal-hill,
+.editor .scene-bloom {
+  mask-image: none;
 }
 .editor-header.glass {
   position: sticky;
   inset: 12px auto auto;
   width: min(calc(100% - 2 * var(--gutter)), 920px);
-  margin: 12px auto 24px;
+  margin: 12px auto;
   border-radius: var(--radius-pill);
   background-color: var(--glass-base);
 }
@@ -14,19 +26,18 @@
   position: relative;
 }
 .editor-layout {
+  position: relative;
+  z-index: 1;
   gap: 12px;
   padding-inline: 12px;
-  background: var(--bg);
 }
 .preview-area {
   border-radius: var(--panel-radius);
-  background:
-    radial-gradient(
-      ellipse,
-      color-mix(in srgb, var(--art-glow, var(--accent)) 36%, transparent),
-      transparent 65%
-    ),
-    var(--bg);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--art-glow, var(--accent)) 36%, transparent),
+    transparent 65%
+  );
 }
 .preview-stage {
   border-radius: var(--panel-radius);
@@ -34,7 +45,7 @@
 }
 .control-panel.glass {
   border-radius: var(--panel-radius);
-  background-color: var(--bg-raised);
+  background-color: color-mix(in srgb, var(--bg-raised) 82%, transparent);
 }
 #toast {
   inset: 88px auto auto 50%;

@@ -4,6 +4,7 @@ import { Collapsible } from "./components/collapsible.js";
 import { effectParams, layerControls } from "./layer-controls.js";
 import { styleControls, presetControls } from "./style-controls.js";
 import { layerCopy } from "./content.js";
+import { escapeHTML } from "./components/text.js";
 
 export function renderPanel(
   tab,
@@ -25,6 +26,7 @@ export function renderPanel(
   };
   if (tab === "effect")
     return `
+    <p class="editing-target">Editing <strong>${escapeHTML(selected ? selected.name : layerCopy.whole)}</strong></p>
     <h2 class="panel-title">${effect.name}</h2>
     ${controls()}
     <div class="button-row">

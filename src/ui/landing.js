@@ -12,6 +12,7 @@ import { generatedCover } from "../showcase/covers.js";
 import { loadImage } from "../engine/image.js";
 import { embedCode, playerName, recipeName } from "../embed/recipe.js";
 import { escapeHTML } from "./components/text.js";
+import { mountFileDrop } from "./components/file-drop.js";
 
 export const wordmark =
   '<a class="wordmark" href="#" aria-label="phanim home">phanim<span aria-hidden="true"></span></a>';
@@ -89,10 +90,8 @@ export function landing(root, open) {
     }
   };
   const input = q("#upload"),
-    overlay = q(".drop-overlay"),
     error = q("#landing-error");
-  let mounted = true,
-    enters = 0;
+  let mounted = true;
   function fail(problem) {
     error.textContent = problem.message;
     toast(problem.message);
@@ -123,36 +122,7 @@ export function landing(root, open) {
     });
   });
   const stopScene = mountSceneControls(q(".hero"));
-  const fileDrag = (event) => event.dataTransfer?.types.includes("Files");
-  function enter(event) {
-    if (!fileDrag(event)) return;
-    event.preventDefault();
-    enters++;
-    overlay.hidden = false;
-  }
-  function leave(event) {
-    if (!fileDrag(event)) return;
-    enters = Math.max(0, enters - 1);
-    overlay.hidden = enters > 0 ? false : true;
-  }
-  function drag(event) {
-    if (fileDrag(event)) event.preventDefault();
-  }
-  function drop(event) {
-    if (!fileDrag(event)) return;
-    event.preventDefault();
-    enters = 0;
-    overlay.hidden = true;
-    upload(event.dataTransfer.files[0]);
-  }
-  const listeners = [
-    ["dragenter", enter],
-    ["dragleave", leave],
-    ["dragover", drag],
-    ["drop", drop],
-  ];
-  for (const [name, listener] of listeners)
-    window.addEventListener(name, listener);
+  const stopDrop = mountFileDrop(q(".drop-overlay"), upload);
   const header = q(".site-header");
   function nav() {
     header.classList.toggle("scrolled", scrollY >= 40);
@@ -163,8 +133,7 @@ export function landing(root, open) {
     mounted = false;
     stops.forEach((stop) => stop());
     stopScene();
+    stopDrop();
     window.removeEventListener("scroll", nav);
-    for (const [name, listener] of listeners)
-      window.removeEventListener(name, listener);
   };
 }

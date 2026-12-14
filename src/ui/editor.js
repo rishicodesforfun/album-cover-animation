@@ -6,6 +6,9 @@ import { mountImageChange } from "./editor-image.js";
 import { editorLayout } from "./editor-layout.js";
 import { renderPanel } from "./editor-panels.js";
 import { mountHint } from "./components/hint.js";
+import { mountFileDrop } from "./components/file-drop.js";
+import { loadImage } from "../engine/image.js";
+import { mountScene } from "../scene/index.js";
 import {
   wholeLayerId,
   serializeLayers,
@@ -32,16 +35,34 @@ export function editor(
   onHome,
   initialPreset,
 ) {
+  let restored = null;
+  if (!initialPreset && initialEffect === "pixelate") {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("phanim-session") || "null");
+      if (saved && effects.some((e) => e.id === saved.effect)) restored = saved;
+    } catch {}
+  }
   let effect =
       initialPreset?.effect ??
-      (effects.find((e) => e.id === initialEffect) || effects[0]),
+      (restored
+        ? effects.find((e) => e.id === restored.effect)
+        : effects.find((e) => e.id === initialEffect) || effects[0]),
     params = initialPreset
       ? { ...initialPreset.params }
-      : effectDefaults(effect),
-    style = { ...defaults, ...initialPreset?.style },
+      : restored?.params
+        ? { ...effectDefaults(effect), ...restored.params }
+        : effectDefaults(effect),
+    style = {
+      ...defaults,
+      ...(image.width !== image.height ? { aspect: "original" } : {}),
+      ...(restored?.style || {}),
+      ...initialPreset?.style,
+    },
     tab = "effect",
     restoring = false,
     closeExport,
+    hoverConfig = null,
+    hoveringPreview = false,
     imageVersion = 0;
   const selectedLayer = () => layerState.selected();
   const activeEffect = () =>
@@ -55,6 +76,10 @@ export function editor(
     canvas = q("#preview"),
     renderer = new Renderer(canvas),
     overlay = q("#mask-overlay");
+  const scene = mountScene(q("#signal-hill"), {
+    hero: q(".editor"),
+    bloom: q(".scene-bloom"),
+  });
   mountHint(q("#dismiss-hint"));
   renderer.setImage(image);
   const tint = coverGlow(q(".preview-area"));
@@ -140,16 +165,43 @@ export function editor(
     () => style.duration,
     (time) => {
       const whole = trial && !trial.layer;
-      const layers = trial?.layer
+      let renderParams = whole ? trial.params : params;
+      let layers = trial?.layer
         ? layerState.items.map((item) =>
             item.id === trial.layer
               ? { ...item, effectId: trial.effect.id, params: trial.params }
               : item,
           )
         : layerState.items;
+      if (hoveringPreview && q("#test-hover")?.checked) {
+        if (hoverConfig?.layer === "whole") {
+          renderParams = { ...renderParams, [hoverConfig.param]: hoverConfig.to };
+        } else if (
+          Number.isInteger(hoverConfig?.layer) &&
+          layers[hoverConfig.layer]
+        ) {
+          layers = layers.map((item, idx) =>
+            idx === hoverConfig.layer
+              ? {
+                  ...item,
+                  params: { ...item.params, [hoverConfig.param]: hoverConfig.to },
+                }
+              : item,
+          );
+        } else {
+          const def = effect.params.find((p) => p.type === "range");
+          if (def) {
+            const current = renderParams[def.key] ?? def.default;
+            renderParams = {
+              ...renderParams,
+              [def.key]: current + (def.max - current) * 0.5,
+            };
+          }
+        }
+      }
       renderer.render(
         whole ? trial.effect : effect,
-        whole ? trial.params : params,
+        renderParams,
         style,
         time,
         { layers },
@@ -176,15 +228,79 @@ export function editor(
     commit: pickEffect,
   });
   const changeImage = mountImageChange(root, replaceImage, fail);
+  const stopDrop = mountFileDrop(q(".drop-overlay"), async (file) => {
+    try {
+      replaceImage(await loadImage(file));
+    } catch (error) {
+      fail(error);
+    }
+  });
+  q("#quick-select").onclick = () => {
+    setTab("layers");
+    try {
+      elementSelection.start();
+    } catch (error) {
+      fail(error);
+    }
+  };
+  const testHover = q("#test-hover");
+  const setHover = (next) => {
+    if (hoveringPreview === next) return;
+    hoveringPreview = next;
+    playback.invalidate();
+  };
+  canvas.addEventListener("pointerenter", () => setHover(true));
+  canvas.addEventListener("pointerleave", () => setHover(false));
+  testHover.onchange = () => playback.invalidate();
+  const sizeSlider = q("#preview-size-slider");
+  const sizeValue = q("#preview-size-value");
+  const quickAspect = q("#quick-aspect");
+  function setPreviewSize(px) {
+    const clamped = Math.max(280, Math.min(680, Number(px) || 360));
+    sizeSlider.value = clamped;
+    sizeValue.textContent = `${clamped}px`;
+    q(".preview-stage").style.setProperty("--preview-size", `${clamped}px`);
+    refreshSlider(sizeSlider);
+  }
+  setPreviewSize(restored?.previewSize ?? 360);
+  sizeSlider.oninput = () => setPreviewSize(sizeSlider.value);
+  sizeSlider.onchange = () => saveSession();
+  sizeSlider.ondblclick = () => {
+    setPreviewSize(360);
+    saveSession();
+  };
+  quickAspect.value = style.aspect;
+  quickAspect.onchange = () => {
+    style.aspect = quickAspect.value;
+    resize();
+    panel();
+    commit();
+  };
   function fail(e) {
     q("#editor-error").textContent = e.message;
     toast(e.message);
   }
+  function saveSession() {
+    try {
+      sessionStorage.setItem(
+        "phanim-session",
+        JSON.stringify({
+          effect: effect.id,
+          params,
+          style,
+          previewSize: Number(sizeSlider?.value) || 360,
+        }),
+      );
+    } catch {}
+  }
   function commit() {
     if (restoring) return;
+    const hint = q(".editor-hint");
+    if (hint && !hint.hidden) hint.hidden = true;
     playback.invalidate();
     history.push(snapshot());
     historyButtons();
+    saveSession();
   }
   function historyButtons() {
     q("#undo").disabled = !history.canUndo || restoring;
@@ -223,6 +339,7 @@ export function editor(
       q(".preview-stage").style.aspectRatio = `${w}/${h}`;
     }
     q("#preview-size").textContent = `${w} × ${h} · ${style.fps} FPS`;
+    if (quickAspect) quickAspect.value = style.aspect;
     playback.resize();
     painter.draw();
     elementSelection.draw();
@@ -396,7 +513,9 @@ export function editor(
       layers: copyLayers(layerState.items),
       mask: getMask().source,
       loop: q("#loop").value,
-      onClose: () => {
+      hover: hoverConfig,
+      onClose: (nextHover) => {
+        if (nextHover !== undefined) hoverConfig = nextHover;
         closeExport = null;
         q("#export").focus();
       },
@@ -492,6 +611,8 @@ export function editor(
   historyButtons();
   q("#play").focus({ preventScroll: true });
   return () => {
+    scene.destroy();
+    stopDrop();
     playback.destroy();
     narrow.removeEventListener("change", positionExport);
     closeExport?.();

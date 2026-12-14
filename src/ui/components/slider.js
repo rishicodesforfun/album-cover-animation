@@ -1,5 +1,5 @@
 export function Slider(p, value, group = "style") {
-  return `<label class="control"><span class="control-label"><span>${p.label}</span><output>${Number(value).toFixed(p.step < 1 ? String(p.step).split(".")[1]?.length || 0 : 0)}</output></span><input type="range" aria-label="${p.label}" data-group="${group}" data-key="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${value}" data-default="${p.default}" style="--fill:${(100 * (value - p.min)) / (p.max - p.min)}%"></label>`;
+  return `<label class="control"><span class="control-label"><span>${p.label}</span><output>${Number(value).toFixed(p.step < 1 ? String(p.step).split(".")[1]?.length || 0 : 0)}</output></span><input type="range" title="Double-click to reset" aria-label="${p.label}" data-group="${group}" data-key="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${value}" data-default="${p.default}" style="--fill:${(100 * (value - p.min)) / (p.max - p.min)}%"></label>`;
 }
 export function refreshSlider(input) {
   input.style.setProperty(

@@ -20,7 +20,14 @@ export function embedExportMarkup(layers) {
   </section>`;
 }
 
-export function mountEmbedExport(root, effect, params, layers, effects) {
+export function mountEmbedExport(
+  root,
+  effect,
+  params,
+  layers,
+  effects,
+  initialHover,
+) {
   const code = root.querySelector("#embed-code");
   root.querySelector("#copy-embed").onclick = async () => {
     try {
@@ -64,6 +71,15 @@ export function mountEmbedExport(root, effect, params, layers, effects) {
     updateValue();
   };
   param.onchange = updateValue;
+  if (initialHover) {
+    layer.value = String(initialHover.layer);
+    layer.onchange();
+    if (initialHover.param) {
+      param.value = initialHover.param;
+      updateValue();
+      if (Number.isFinite(initialHover.to)) value.value = initialHover.to;
+    }
+  }
   return () => {
     if (!param.value || !layer.value) return null;
     const number = value.valueAsNumber;

@@ -14,6 +14,7 @@ export function exportDialog({
   layers,
   mask,
   loop,
+  hover: initialHover,
   onClose,
 }) {
   let mode = "website",
@@ -68,7 +69,14 @@ export function exportDialog({
   );
   dialog.classList.add("glass", "glass-3");
   const q = (selector) => dialog.querySelector(selector);
-  const hover = mountEmbedExport(dialog, effect, params, layers, effects);
+  const hover = mountEmbedExport(
+    dialog,
+    effect,
+    params,
+    layers,
+    effects,
+    initialHover,
+  );
   const download = q("#download");
   const start = q("#start-export");
   const progress = q(".export-progress");
@@ -79,9 +87,13 @@ export function exportDialog({
   function close() {
     controller?.abort();
     if (url) URL.revokeObjectURL(url);
+    let currentHover = initialHover ?? null;
+    try {
+      currentHover = hover();
+    } catch {}
     dialog.close();
     dialog.remove();
-    onClose?.();
+    onClose?.(currentHover);
   }
   q("#close-export").onclick = close;
   dialog.addEventListener("cancel", (event) => {

@@ -53,9 +53,19 @@
 }
 
 @media (min-width: 900px) {
+  .editor {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .editor-header.glass {
+    flex-shrink: 0;
+  }
   .editor-layout {
-    height: calc(100dvh - var(--header-size));
+    flex: 1;
     min-height: 0;
+    overflow: hidden;
   }
   .control-panel,
   .preview-area {
@@ -63,6 +73,5 @@
   }
   .preview-stage {
     flex-shrink: 0;
-    max-width: min(680px, calc(100dvh - 330px));
   }
 }
