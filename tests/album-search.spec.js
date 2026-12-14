@@ -57,6 +57,40 @@ test("combobox and edition picker work by keyboard", async ({ page }) => {
   await expect(page.locator("#preview")).toBeVisible();
 });
 
+test("search results stay above the landing example", async ({ page }) => {
+  await albumRoutes(
+    page,
+    Array.from({ length: 6 }, (_, i) => ({
+      collectionId: i + 100,
+      collectionName: `Currents ${i + 1}`,
+      artistName: `Fixture Artist ${i + 1}`,
+      releaseDate: "2024-02-02",
+      artworkUrl100: `https://images.mzstatic.com/fixture/${i + 100}/100x100bb.png`,
+    })),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+  await page.locator(".hero").getByRole("combobox").fill("Currents");
+  await expect(page.locator(".hero .album-dropdown")).toBeVisible();
+  const result = await page.evaluate(() => {
+    const menu = document.querySelector(".hero .album-dropdown");
+    const example = document.querySelector(".embed-demo");
+    const a = menu.getBoundingClientRect();
+    const b = example.getBoundingClientRect();
+    const left = Math.max(a.left, b.left);
+    const right = Math.min(a.right, b.right);
+    const top = Math.max(a.top, b.top);
+    const bottom = Math.min(a.bottom, b.bottom);
+    const x = (left + right) / 2;
+    const y = (top + bottom) / 2;
+    return {
+      overlaps: right > left && bottom > top,
+      onTop: menu.contains(document.elementFromPoint(x, y)),
+    };
+  });
+  expect(result).toEqual({ overlaps: true, onTop: true });
+});
+
 for (const state of ["empty", "offline", "limited"]) {
   test(`album search shows the ${state} state`, async ({ page }) => {
     await albumRoutes(page, []);

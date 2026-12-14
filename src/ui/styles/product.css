@@ -102,6 +102,9 @@
   width: min(100%, 760px);
   padding: 0;
 }
+.hero-content:has(.album-dropdown:not([hidden])) {
+  z-index: 3;
+}
 .hero-chip {
   display: inline-flex;
   border-radius: var(--radius-pill);
