@@ -98,6 +98,13 @@ export function mountPlayback(root, duration, draw, onError) {
   return {
     toggle,
     pause: () => setPlaying(false),
+    play: () => {
+      if (time >= duration()) {
+        direction = 1;
+        time = 0;
+      }
+      setPlaying(true);
+    },
     invalidate: () => {
       dirty = true;
     },

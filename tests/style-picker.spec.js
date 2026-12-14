@@ -1,5 +1,30 @@
 import { test, expect } from "@playwright/test";
 
+test("style choices preview in motion before edit controls appear", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "or try the sample cover" }).click();
+  const canvas = page.locator("#preview");
+  const frame = () => canvas.evaluate((element) => element.toDataURL());
+  await expect(page.locator("#style-menu")).toBeVisible();
+  await expect(page.locator("#settings-panel")).toBeHidden();
+  const image = await canvas.boundingBox();
+  const styles = await page.locator(".editor-sidebar").boundingBox();
+  expect(image.x + image.width).toBeLessThan(styles.x);
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  await page.locator("#style-picker").click();
+  const option = page.getByRole("option", { name: "Zoom pulse", exact: true });
+  await option.hover();
+  await expect(page.getByText("Previewing", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause animation" })).toBeVisible();
+  const first = await frame();
+  await expect.poll(frame).not.toBe(first);
+  await option.click();
+  await expect(page.locator("#settings-panel")).toBeVisible();
+  await expect(page.locator(".panel-title")).toHaveText("Zoom pulse");
+});
+
 test("hover and arrow previews render on the image, cancel, and commit one undo step", async ({
   page,
 }) => {
@@ -19,7 +44,8 @@ test("hover and arrow previews render on the image, cancel, and commit one undo 
   await expect(
     page.getByRole("button", { name: "Undo", exact: true }),
   ).toBeDisabled();
-  await trigger.click();
+  await expect(page.locator("#style-menu")).toBeVisible();
+  await expect(page.locator("#settings-panel")).toBeHidden();
   const filter = page.getByRole("combobox", { name: "Find a style" });
   await filter.fill("Halftone");
   const option = page.getByRole("option", { name: "Halftone", exact: true });
@@ -61,7 +87,7 @@ test("touch preview requires Apply", async ({ browser, baseURL }) => {
     await page.goto("./");
     await page.getByRole("button", { name: "or try the sample cover" }).tap();
     const trigger = page.locator("#style-picker");
-    await trigger.tap();
+    await expect(page.locator("#style-menu")).toBeVisible();
     await page
       .getByRole("combobox", { name: "Find a style" })
       .fill("Wave ripple");

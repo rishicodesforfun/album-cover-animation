@@ -31,6 +31,28 @@
   gap: 12px;
   padding-inline: 12px;
 }
+@media (min-width: 900px) {
+  .editor-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+  }
+}
+.editor-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 0 12px;
+}
+.editor[data-has-style="false"] #settings-panel,
+.editor:has(#style-menu:not([hidden])) #settings-panel,
+.editor[data-has-style="false"] .preview-toolbar,
+.editor[data-has-style="false"] .preview-controls,
+.editor[data-has-style="false"] #export {
+  display: none;
+}
+.style-mobile-cue {
+  display: none;
+}
 .preview-area {
   border-radius: var(--panel-radius);
   background: radial-gradient(
@@ -121,6 +143,15 @@ dialog .tabs button[aria-selected="true"] {
 @media (max-width: 899px) {
   .editor-layout {
     padding-bottom: 80px;
+  }
+  .editor-sidebar {
+    padding: 0 12px 20px;
+  }
+  .editor[data-has-style="false"] .style-mobile-cue {
+    display: block;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
   }
   .editor-header.glass {
     margin-bottom: 12px;

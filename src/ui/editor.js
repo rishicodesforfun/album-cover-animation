@@ -28,6 +28,11 @@ import { MaskPainter } from "./mask-painter.js";
 import { exportDialog } from "./export-dialog.js";
 import { validatePreset } from "./presets.js";
 
+const originalPreview = {
+  id: "$original-preview",
+  glsl: "vec4 effect(vec2 p) { return sampleImage(p); }",
+};
+
 export function editor(
   root,
   image,
@@ -65,6 +70,7 @@ export function editor(
     hoverConfig = null,
     hoveringPreview = false,
     imageVersion = 0;
+  let hasStyle = Boolean(initialPreset || restored || initialEffect !== "pixelate");
   const selectedLayer = () => layerState.selected();
   const activeEffect = () =>
     effects.find((item) => item.id === selectedLayer()?.effectId) || effect;
@@ -73,6 +79,8 @@ export function editor(
     items.map((layer) => ({ ...layer, params: { ...layer.params } }));
   setMask(null);
   root.innerHTML = editorLayout();
+  const editorRoot = root.querySelector(".editor");
+  editorRoot.dataset.hasStyle = String(hasStyle);
   const q = (s) => root.querySelector(s),
     canvas = q("#preview"),
     renderer = new Renderer(canvas),
@@ -201,8 +209,8 @@ export function editor(
         }
       }
       renderer.render(
-        whole ? trial.effect : effect,
-        renderParams,
+        !hasStyle && !trial ? originalPreview : whole ? trial.effect : effect,
+        !hasStyle && !trial ? {} : renderParams,
         style,
         time,
         { layers },
@@ -212,8 +220,11 @@ export function editor(
   );
   const picker = mountStylePicker(q(".style-picker"), {
     getEffect: activeEffect,
+    hasStyle: () => hasStyle,
     preview(id) {
       const next = effects.find((item) => item.id === id);
+      if (next && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        playback.play();
       trial = next
         ? {
             effect: next,
@@ -263,11 +274,11 @@ export function editor(
     q(".preview-stage").style.setProperty("--preview-size", `${clamped}px`);
     refreshSlider(sizeSlider);
   }
-  setPreviewSize(restored?.previewSize ?? 360);
+  setPreviewSize(restored?.previewSize ?? 600);
   sizeSlider.oninput = () => setPreviewSize(sizeSlider.value);
   sizeSlider.onchange = () => saveSession();
   sizeSlider.ondblclick = () => {
-    setPreviewSize(360);
+    setPreviewSize(600);
     saveSession();
   };
   quickAspect.value = style.aspect;
@@ -289,7 +300,7 @@ export function editor(
           effect: effect.id,
           params,
           style,
-          previewSize: Number(sizeSlider?.value) || 360,
+          previewSize: Number(sizeSlider?.value) || 600,
         }),
       );
     } catch {}
@@ -447,6 +458,8 @@ export function editor(
   function pickEffect(id) {
     const shader = effects.find((e) => e.id === id);
     if (!shader) return;
+    hasStyle = true;
+    editorRoot.dataset.hasStyle = "true";
     const layer = selectedLayer();
     if (layer) {
       layer.effectId = id;
@@ -518,7 +531,8 @@ export function editor(
       onClose: (nextHover) => {
         if (nextHover !== undefined) hoverConfig = nextHover;
         closeExport = null;
-        q("#export").focus();
+        if (hasStyle) q("#export").focus();
+        else picker.open();
       },
     });
   };
@@ -611,6 +625,7 @@ export function editor(
   selection();
   historyButtons();
   q("#play").focus({ preventScroll: true });
+  if (!hasStyle) picker.open();
   if (intent === "embed") q("#export").click();
   return () => {
     scene.destroy();

@@ -32,7 +32,6 @@ export function editorLayout() {
         <section class="preview-area" aria-label="Animation preview">
           ${editorHint()}
           <div class="preview-toolbar">
-            ${stylePickerMarkup}
             ${Button({ id: "quick-select", label: "Select subject", glyph: "layers", variant: "ghost" })}
           </div>
           <div class="preview-top"><p class="eyebrow">Live preview</p><span class="caption" id="preview-size"></span></div>
@@ -47,17 +46,21 @@ export function editorLayout() {
             <input id="scrubber" type="range" aria-label="Timeline" min="0" max="5" step=".01" value="0">
             <span class="time" id="time-readout"></span>
           </div>
+          <p class="style-mobile-cue">Scroll down to preview effects ↓</p>
           <div class="preview-controls">
             <label class="loop-control">Playback <select id="loop" aria-label="Loop mode"><option value="loop">Loop</option><option value="ping-pong">Ping-pong</option><option value="once">Once</option></select></label>
             <label class="loop-control">Aspect <select id="quick-aspect" aria-label="Preview aspect ratio"><option value="1:1">1:1</option><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="original">Original</option></select></label>
-            <label class="preview-size-control">Size <input id="preview-size-slider" type="range" min="280" max="680" step="10" value="360" aria-label="Preview size"><output id="preview-size-value">360px</output></label>
+            <label class="preview-size-control">Size <input id="preview-size-slider" type="range" min="280" max="680" step="10" value="600" aria-label="Preview size"><output id="preview-size-value">600px</output></label>
             <label class="hover-preview-toggle"><input id="test-hover" type="checkbox"> Test hover</label>
           </div>
           <p id="editor-error" class="inline-error" role="alert"></p>
         </section>
-        <aside id="settings-panel" class="control-panel glass glass-2" aria-label="Editor settings">
+        <aside class="editor-sidebar" aria-label="Animation styles and settings">
+          ${stylePickerMarkup}
+          <div id="settings-panel" class="control-panel glass glass-2" aria-label="Editor settings">
           ${groups.map(([id, label]) => Collapsible(label, "", { id, open: id === "effect" })).join("")}
           <p class="keyboard-note">Space: play/pause · Ctrl+Z: undo · Double-click slider: reset</p>
+          </div>
         </aside>
       </div>
       <div id="mobile-export"></div>

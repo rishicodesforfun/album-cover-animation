@@ -68,6 +68,7 @@ for (const [width, height] of [
     await expect(page.locator("#preview")).toBeVisible();
     await page.locator(".editor-header .wordmark").click();
     await page.getByRole("button", { name: "or try the sample cover" }).click();
+    await page.getByRole("option", { name: "Pixelate/Depixelate", exact: true }).click();
     for (let i = 0; i < 3; i++) {
       await page.locator("#tab-overlays").click();
       await page.getByRole("button", { name: "Focus mask canvas" }).click();
@@ -229,6 +230,7 @@ test("layer presets restore masks and can retain styles without regions", async 
 }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "or try the sample cover" }).click();
+  await page.getByRole("option", { name: "Pixelate/Depixelate", exact: true }).click();
   await page.locator("#tab-overlays").click();
   await page.getByRole("button", { name: "Focus mask canvas" }).click();
   await page.keyboard.press("Enter");

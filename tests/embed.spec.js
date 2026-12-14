@@ -59,6 +59,7 @@ test("website ZIP is the default and runs independently with multiple embeds and
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./");
   await page.getByRole("button", { name: "or try the sample cover" }).click();
+  await page.getByRole("option", { name: "Pixelate/Depixelate", exact: true }).click();
   await page.locator("#tab-overlays").click();
   await page.getByRole("button", { name: "Focus mask canvas" }).click();
   await page.keyboard.press("Enter");

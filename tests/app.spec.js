@@ -34,6 +34,7 @@ for (const [width, height] of [
       fullPage: false,
     });
     await page.getByRole("button", { name: "or try the sample cover" }).click();
+    await page.getByRole("option", { name: "Pixelate/Depixelate", exact: true }).click();
     await expect(page.locator("#preview")).toBeVisible();
     await page.waitForTimeout(600);
     expect(
@@ -240,6 +241,7 @@ test("every shader renders, masks composite correctly, GIF and ZIP encode real f
 test("WebM dialog produces a decodable download", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "or try the sample cover" }).click();
+  await page.getByRole("option", { name: "Pixelate/Depixelate", exact: true }).click();
   await page.getByRole("button", { name: "Export", exact: true }).click();
   await page.getByRole("tab", { name: "Download media", exact: true }).click();
   if (await page.getByRole("button", { name: "Export clip" }).isDisabled()) {

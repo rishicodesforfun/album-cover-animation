@@ -18,7 +18,7 @@ export const stylePickerMarkup = `<div class="style-picker">
   <span class="style-preview" role="status" hidden>Previewing</span>
 </div>`;
 
-export function mountStylePicker(root, { getEffect, preview, commit }) {
+export function mountStylePicker(root, { getEffect, hasStyle, preview, commit }) {
   const trigger = root.querySelector("#style-picker");
   const menu = root.querySelector("#style-menu");
   const input = menu.querySelector("input");
@@ -35,8 +35,9 @@ export function mountStylePicker(root, { getEffect, preview, commit }) {
   function update() {
     const effect = getEffect();
     current = effect.id;
-    trigger.querySelector("strong").textContent = effect.name;
-    trigger.setAttribute("aria-label", `Style: ${effect.name}`);
+    const label = hasStyle() ? effect.name : "Choose an effect";
+    trigger.querySelector("strong").textContent = label;
+    trigger.setAttribute("aria-label", `Style: ${label}`);
   }
   function clear() {
     clearTimeout(timer);
@@ -61,7 +62,7 @@ export function mountStylePicker(root, { getEffect, preview, commit }) {
         <p class="eyebrow" aria-hidden="true">${label}</p>${group
           .map(
             (effect) =>
-              `<div id="style-${effect.id}" role="option" aria-selected="false" data-style="${effect.id}" ${effect.id === current ? 'data-current="true"' : ""}>${escapeHTML(effect.name)}</div>`,
+              `<div id="style-${effect.id}" role="option" aria-selected="false" data-style="${effect.id}" ${hasStyle() && effect.id === current ? 'data-current="true"' : ""}>${escapeHTML(effect.name)}</div>`,
           )
           .join("")}</div>`
           : "";
@@ -111,7 +112,7 @@ export function mountStylePicker(root, { getEffect, preview, commit }) {
   }
   function choose(id) {
     close(true);
-    if (id !== current) commit(id);
+    if (id !== current || !hasStyle()) commit(id);
   }
   trigger.onclick = () => (menu.hidden ? open() : close());
   input.oninput = renderList;
@@ -185,6 +186,7 @@ export function mountStylePicker(root, { getEffect, preview, commit }) {
   return {
     update,
     close,
+    open,
     destroy() {
       clearTimeout(timer);
       document.removeEventListener("pointerdown", outside);

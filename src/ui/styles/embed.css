@@ -132,6 +132,46 @@
 .style-apply {
   margin-top: 8px;
 }
+.editor-sidebar .style-picker {
+  display: block;
+  align-self: stretch;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  background: var(--bg-raised);
+}
+.editor-sidebar #style-picker {
+  width: 100%;
+  min-height: 54px;
+  justify-content: space-between;
+  text-align: left;
+}
+.editor-sidebar .style-menu {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-height: none;
+  padding: 12px 0 0;
+  overflow: visible;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.editor-sidebar #style-options {
+  max-height: min(58vh, 580px);
+  overflow: auto;
+}
+.editor-sidebar #style-options [role="option"] {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.editor-sidebar .style-menu .control {
+  margin: 0 0 12px;
+}
 @media (max-width: 760px) {
   .hero::after {
     background: radial-gradient(
