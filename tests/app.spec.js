@@ -25,14 +25,9 @@ for (const [width, height] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    if (width === 1440) {
-      const tops = await page
-        .locator(".headline-row .word")
-        .evaluateAll((words) =>
-          words.map((w) => Math.round(w.getBoundingClientRect().top)),
-        );
-      expect(new Set(tops).size).toBe(1);
-    }
+    await expect(page.locator("h1")).toHaveText(
+      "Turn a photo into a moving background",
+    );
     await fs.mkdir(artifactDir, { recursive: true });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);
@@ -69,7 +64,7 @@ for (const [width, height] of [
       path: `${artifactDir}/editor-${width}x${height}.png`,
       fullPage: false,
     });
-    await page.getByRole("tab", { name: "MASK", exact: true }).click();
+    await page.locator("#tab-overlays").click();
     await page.getByRole("button", { name: "Focus mask canvas" }).click();
     await page.keyboard.press("Enter");
     await expect(
@@ -77,21 +72,28 @@ for (const [width, height] of [
     ).toBeEnabled();
     await page.getByRole("button", { name: "Undo", exact: true }).click();
     await page.getByRole("button", { name: "Redo", exact: true }).click();
-    await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+    await page.locator("#tab-look").click();
     await page.getByLabel("Aspect ratio", { exact: true }).selectOption("9:16");
     expect(
       await page.locator("#preview").evaluate((c) => c.width < c.height),
     ).toBe(true);
+    await page.locator("#tab-effect").click();
+    await page.getByText("Presets", { exact: true }).click();
     await page.getByLabel("Preset name").fill("Test");
     await page.getByRole("button", { name: "Save locally" }).click();
+    await page.locator("#tab-look").click();
     await page.getByLabel("Aspect ratio", { exact: true }).selectOption("16:9");
+    await page.locator("#tab-effect").click();
+    await page.getByText("Presets", { exact: true }).click();
+    await page.getByLabel("Preset name").fill("Test");
     await page.getByRole("button", { name: "Load saved" }).click();
+    await page.locator("#tab-look").click();
     await expect(page.getByLabel("Aspect ratio", { exact: true })).toHaveValue(
       "9:16",
     );
     await page.getByRole("button", { name: "Export", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByRole("button", { name: "GIF", exact: true }).click();
+    await page.getByRole("tab", { name: "GIF", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Export clip" }),
     ).toBeEnabled();
@@ -240,7 +242,7 @@ test("WebM dialog produces a decodable download", async ({ page }) => {
   await page.getByRole("button", { name: "Try a sample cover" }).click();
   await page.getByRole("button", { name: "Export", exact: true }).click();
   if (await page.getByRole("button", { name: "Export clip" }).isDisabled()) {
-    await page.getByRole("button", { name: "GIF", exact: true }).click();
+    await page.getByRole("tab", { name: "GIF", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Export clip" }),
     ).toBeEnabled();

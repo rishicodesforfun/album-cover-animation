@@ -5,5 +5,6 @@ export function sky(scene, x, y, i) {
   const threshold = dither(x, y);
   const v = y / scene.rows;
   const tone = Math.min(4, Math.floor(v * 5.6 + threshold));
-  scene.mark(i, marks[Math.floor(threshold * 3 + v)], tone, 0.45 + v * 0.35);
+  const level = scene.palette[tone * 3 + 1];
+  scene.mark(i, marks[Math.min(3, Math.floor(threshold * 3 + level))], tone, 0.68 + v * 0.28);
 }

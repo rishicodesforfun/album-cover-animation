@@ -1,6 +1,8 @@
 import { exportClip, supportedWebM } from "../export/exporter.js";
 import { Select, Slider, Toggle, toast } from "./components.js";
-import { icon } from "./icons.js";
+import { Button } from "./components/button.js";
+import { Modal } from "./components/modal.js";
+import { Tabs, mountTabs } from "./components/tabs.js";
 export function exportDialog({
   image,
   effect,
@@ -9,15 +11,22 @@ export function exportDialog({
   layers,
   onClose,
 }) {
-  const dialog = document.createElement("dialog");
-  dialog.setAttribute("aria-label", "Export your animation");
   let format = "webm",
     url,
     controller,
     busy = false;
   const options = { ...style };
-  dialog.innerHTML = `<div class="dialog-head"><h2>Ready to move.</h2><button id="close-export" class="icon-only quiet" aria-label="Close export">${icon("close")}</button></div><p class="panel-help">Rendered here. Saved wherever you like.</p><div class="format-chips" aria-label="Export format">${["webm", "gif", "png"].map((f) => `<button data-format="${f}" aria-pressed="${f === format}">${f === "png" ? "PNG ZIP" : f.toUpperCase()}</button>`).join("")}</div><div class="export-fields">${Slider({ key: "duration", label: "Duration (seconds)", min: 3, max: 8, step: 0.5, default: 5 }, options.duration, "export")}${Select("Frames per second", "fps", [24, 30, 60], options.fps, "export")}<div class="export-wide">${Select("Aspect ratio", "aspect", ["1:1", "9:16", "16:9", "original"], options.aspect, "export")}${Toggle("Transparent background", "transparent", false, "export")}</div></div><p id="format-note" class="keyboard-note"></p><p id="export-error" class="inline-error" role="alert"></p><button id="start-export" class="primary export-start">Export clip</button><div class="export-progress" hidden><progress value="0" max="1" aria-label="Export progress"></progress><p class="export-status" role="status"></p><button id="cancel-export" class="quiet">Cancel export</button></div><a id="download" class="download-button" hidden>Download</a>`;
-  document.body.append(dialog);
+  const dialog = Modal(
+    "Export your animation",
+    `<div class="dialog-head"><h2>Export animation</h2>${Button({ id: "close-export", label: "Close export", glyph: "close", iconOnly: true, variant: "ghost" })}</div>${Tabs(
+      "Export format",
+      [
+        ["webm", "WebM"],
+        ["gif", "GIF"],
+        ["png", "PNG ZIP"],
+      ],
+    )}<div id="tab-content" role="tabpanel" aria-labelledby="option-webm"><div class="export-fields">${Slider({ key: "duration", label: "Duration (seconds)", min: 3, max: 8, step: 0.5, default: 5 }, options.duration, "export")}${Select("Frames per second", "fps", [24, 30, 60], options.fps, "export")}<div class="export-wide">${Select("Aspect ratio", "aspect", ["1:1", "9:16", "16:9", "original"], options.aspect, "export")}${Toggle("Transparent background", "transparent", false, "export")}</div></div><p id="format-note" class="keyboard-note"></p><p id="export-error" class="inline-error" role="alert"></p><button id="start-export" class="primary export-start">Export clip</button><div class="export-progress" hidden><progress value="0" max="1" aria-label="Export progress"></progress><p class="export-status" role="status"></p><button id="cancel-export" class="quiet">Cancel export</button></div><a id="download" class="download-button" hidden>Download</a></div>`,
+  );
   dialog.showModal();
   const q = (s) => dialog.querySelector(s);
   function close() {
@@ -51,15 +60,13 @@ export function exportDialog({
           : "1080px max · Frame-by-frame · One lossless PNG per frame. Large exports can use substantial memory.";
     q("#start-export").disabled = format === "webm" && !supported.length;
   }
-  q(".format-chips").onclick = (e) => {
-    const b = e.target.closest("[data-format]");
-    if (!b || busy) return;
-    format = b.dataset.format;
-    dialog
-      .querySelectorAll("[data-format]")
-      .forEach((el) => el.setAttribute("aria-pressed", el === b));
+  mountTabs(q(".tabs"), (next) => {
+    if (busy) return false;
+    format = next;
+    q("#tab-content").setAttribute("aria-labelledby", "option-" + format);
     update();
-  };
+    return true;
+  });
   dialog.addEventListener("input", (e) => {
     if (e.target.type === "range") {
       e.target.closest("label").querySelector("output").value = Number(
@@ -83,7 +90,7 @@ export function exportDialog({
     q(".export-status").textContent = "Preparing frames…";
     q("#cancel-export").hidden = false;
     dialog
-      .querySelectorAll("input,select,[data-format],#start-export")
+      .querySelectorAll("input,select,[data-tab],#start-export")
       .forEach((el) => (el.disabled = true));
     options.duration = Number(q("[data-key=duration]").value);
     options.fps = Number(q("[data-key=fps]").value);
@@ -128,7 +135,7 @@ export function exportDialog({
       busy = false;
       if (dialog.isConnected) {
         dialog
-          .querySelectorAll("input,select,[data-format],#start-export")
+          .querySelectorAll("input,select,[data-tab],#start-export")
           .forEach((el) => (el.disabled = false));
         q("#cancel-export").hidden = true;
         update();

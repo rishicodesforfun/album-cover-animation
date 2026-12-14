@@ -1,0 +1,22 @@
+{
+    "amazonQ.telemetry": false,
+    "amazonQ.showCodeWithReferences": true,
+    "amazonQ.ignoredSecurityIssues": [
+        "auto approve"
+    ],
+    "amazonQ.suppressPrompts": {
+        "createCredentialsProfile": true,
+        "codeWhispererNewWelcomeMessage": true,
+        "codeWhispererConnectionExpired": true,
+        "amazonQWelcomePage": true,
+        "amazonQSessionConfigurationMessage": true,
+        "minIdeVersion": true,
+        "ssoCacheError": true,
+        "amazonQLspManifestMessage": true,
+        "amazonQWorkspaceLspManifestMessage": true,
+        "amazonQChatDisclaimer": true,
+        "amazonQChatPairProgramming": true,
+        "amazonQChatDeprecationNotice": true,
+        "amazonQSelectDeveloperProfile": true
+    }
+}

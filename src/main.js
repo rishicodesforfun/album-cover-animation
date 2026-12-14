@@ -2,6 +2,7 @@ import "./fonts.js";
 import "./ui/styles/app.css";
 import "./ui/styles/mobile.css";
 import "./ui/styles/scene.css";
+import "./ui/styles/panels.css";
 import { landing } from "./ui/landing.js";
 import { editor } from "./ui/editor.js";
 import { toast } from "./ui/components.js";

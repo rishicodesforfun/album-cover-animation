@@ -62,7 +62,7 @@ for (const [width, height] of [
     await page.locator(".editor-header .wordmark").click();
     await page.getByRole("button", { name: "Try a sample cover" }).click();
     for (let i = 0; i < 3; i++) {
-      await page.getByRole("tab", { name: "MASK", exact: true }).click();
+      await page.locator("#tab-overlays").click();
       await page.getByRole("button", { name: "Focus mask canvas" }).click();
       for (let n = 0; n < i + 1; n++)
         await page.keyboard.press("Shift+ArrowRight");
@@ -72,14 +72,13 @@ for (const [width, height] of [
     }
     await page.locator('[data-suggestion="float"]').click();
     await expect(
-      page.locator('.element-effects [data-effect="float"]'),
+      page.locator('.editor-effects [data-effect="float"]'),
     ).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Move down: Element 3" }).click();
     await expect(page.locator(".layer-item").nth(1)).toContainText("Element 3");
     await page.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(page.locator(".layer-item").nth(2)).toContainText("Element 3");
-    if (width < 900)
-      await page.locator("#tab-elements").scrollIntoViewIfNeeded();
+    if (width < 900) await page.locator("#tab-layers").scrollIntoViewIfNeeded();
     await page.screenshot({ path: artifact(`elements-${width}`) });
     await page.getByRole("tab", { name: "EFFECT", exact: true }).click();
     await page.locator(".preview-stage").scrollIntoViewIfNeeded();
@@ -223,37 +222,40 @@ test("layer presets restore masks and can retain styles without regions", async 
 }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Try a sample cover" }).click();
-  await page.getByRole("tab", { name: "MASK", exact: true }).click();
+  await page.locator("#tab-overlays").click();
   await page.getByRole("button", { name: "Focus mask canvas" }).click();
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Add mask as layer" }).click();
   await page.getByRole("button", { name: "Element 1", exact: true }).waitFor();
   await page.locator('[data-suggestion="float"]').click();
-  await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+  await page.locator("#tab-effect").click();
+  await page.getByText("Presets", { exact: true }).click();
   await page.getByRole("button", { name: "Save locally" }).click();
   const payload = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("anim-album:My preset")),
   );
   expect(payload.layers[0].effectId).toBe("float");
   expect(payload.layers[0].mask).toMatch(/^data:image\/png;base64,/);
-  await page.getByRole("tab", { name: "ELEMENTS" }).click();
+  await page.locator("#tab-layers").click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+  await page.locator("#tab-effect").click();
+  await page.getByText("Presets", { exact: true }).click();
   await page.getByRole("button", { name: "Load saved" }).click();
   await expect(page.locator("#toast")).toHaveText("Preset loaded.");
-  await page.getByRole("tab", { name: "ELEMENTS" }).click();
+  await page.locator("#tab-layers").click();
   await page.getByRole("button", { name: "Element 1", exact: true }).click();
   await expect(
-    page.locator(".element-effects [data-effect=float]"),
+    page.locator(".editor-effects [data-effect=float]"),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("button", { name: "Select region for this layer" }),
   ).toHaveCount(0);
-  await page.getByRole("tab", { name: "STYLE", exact: true }).click();
+  await page.locator("#tab-effect").click();
+  await page.getByText("Presets", { exact: true }).click();
   await page.getByRole("checkbox", { name: "Reuse on a new image" }).check();
   await page.getByRole("button", { name: "Load saved" }).click();
   await expect(page.locator("#toast")).toContainText("Select new regions");
-  await page.getByRole("tab", { name: "ELEMENTS" }).click();
+  await page.locator("#tab-layers").click();
   await page.getByRole("button", { name: "Element 1", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Select region for this layer" }),

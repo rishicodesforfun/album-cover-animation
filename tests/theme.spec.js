@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("follows the system theme and remembers an explicit choice", async ({ page }) => {
+test("follows the system theme and remembers an explicit choice", async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("./");
   const html = page.locator("html");

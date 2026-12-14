@@ -57,7 +57,7 @@ export function mountScene(
   function tick(now) {
     frame = 0;
     if (isExporting()) return;
-    if (!dirty && last && now - last < 1000 / quality.fps) {
+    if (!reduce.matches && last && now - last < 1000 / quality.fps) {
       schedule();
       return;
     }

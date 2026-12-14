@@ -1,38 +1,34 @@
 export const content = {
   hero: {
-    eyebrow: "RUNS IN YOUR BROWSER",
-    lead: "Drop in an album cover, pick an effect, export a 5-second clip. Your images stay in your browser.",
+    title: "Turn a photo into a moving background",
+    lead: "Animate a photo for a website, background, or cover. Your image stays in your browser.",
   },
   effects: {
-    eyebrow: "24 ANIMATION STYLES",
-    title: "Still art. New energy.",
-    description:
-      "From subtle movement to a small digital breakdown. Pick your frequency.",
+    title: "Explore the effects",
+    description: "Pick an effect to try it on the sample image.",
   },
-  why: {
-    eyebrow: "SMALL TOOL. NO STRINGS.",
-    title: "All yours. All local.",
-    cards: [
+  how: {
+    title: "How it works",
+    steps: [
       {
-        icon: "lock",
-        title: "Your cover stays here.",
-        body: "Every pixel is processed in your browser. No accounts, no cloud storage, no upload queue.",
+        icon: "upload",
+        title: "Choose a photo",
+        body: "Open an image, search for a cover, or start with the sample.",
       },
       {
         icon: "spark",
-        title: "A little control goes a long way.",
-        body: "24 effects, precise sliders, and element layers. Give separate parts of the cover their own motion.",
+        title: "Add motion",
+        body: "Pick an effect and adjust it. Use layers to animate specific areas.",
       },
       {
         icon: "download",
-        title: "Made to leave the tab.",
-        body: "Download a WebM clip, a looping GIF, or a sequence of PNGs. Yours to use, without a watermark.",
+        title: "Export a loop",
+        body: "Save a WebM clip, a GIF, or a sequence of PNG frames.",
       },
     ],
   },
   faq: {
-    eyebrow: "BEFORE YOU DROP THE NEEDLE",
-    title: "Good questions.",
+    title: "Frequently asked questions",
     items: [
       [
         "Does my image get uploaded?",
@@ -48,7 +44,7 @@ export const content = {
       ],
       [
         "Can I animate only part of my cover?",
-        "Yes. Open the Mask tab and paint a region or draw a rectangle or ellipse. Feather softens the edges; invert switches the affected region. Your mask is included in the export.",
+        "Yes. Under Overlays, paint a region or draw a rectangle or ellipse. Feather softens the edges; invert switches the affected region. Your mask is included in the export.",
       ],
       [
         "Will this work on my phone?",
@@ -56,14 +52,13 @@ export const content = {
       ],
     ],
   },
-  footer: "Built for covers that have somewhere to go.",
 };
 
 export const coverCopy = {
   label: "Find a cover by song name",
   placeholder: "song or album name, artist optional",
-  loading: "Finding covers?",
-  empty: "Nothing found. Try the artist's name too.",
+  loading: "Searching for covers?",
+  empty: "No covers found. Try including the artist name.",
   network: "Cover search is unavailable. Check your connection or try again.",
   limited: "Search limit reached. Try again in a minute.",
   blocked: "This cover can't be loaded directly. Download it and drop it in.",
@@ -94,7 +89,7 @@ export const effectCopy = {
 export const layerCopy = {
   whole: "Whole image",
   element: "Element",
-  tab: "ELEMENTS",
+  tab: "Layers",
   select: "Select element",
   reselect: "Select region for this layer",
   confirm: "Confirm",
@@ -102,7 +97,7 @@ export const layerCopy = {
   negative: "Negative point",
   instruction:
     "Tap or click to include a region. Right-click, Alt-click, or turn on Negative point to exclude. Arrow keys move the crosshair and Enter adds a point.",
-  downloading: "Downloading the selection model, once, about 20 MB",
+  downloading: "Downloading the selection model for this browser (about 20 MB)",
   selecting: "Finding the selected region…",
   ready: "Choose a point on the preview.",
   failed:
@@ -128,7 +123,7 @@ export const layerCopy = {
   needsSelection: "Select a region before this layer can animate.",
   presetNote: "Masks match the image they were made for.",
   reuse: "Reuse on a new image",
-  reselectNotice: "Layer styles loaded. Select new regions in Elements.",
+  reselectNotice: "Layer styles loaded. Select new regions in Layers.",
   invalidPreset:
     "This layer preset is too large or contains an unreadable mask.",
 };

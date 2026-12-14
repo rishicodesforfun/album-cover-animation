@@ -24,7 +24,7 @@ export function slope(scene, x, y, i, gust) {
     6,
     Math.floor(threshold * 4 + lean + (scene.reeds[y] + 1) * 0.45),
   );
-  const tone = Math.min(4, Math.floor(v * 15 + threshold));
+  const tone = Math.max(0, Math.min(4, Math.floor(v * 15 + threshold)));
   scene.mark(i, marks[glyph], color.ground + tone, 0.6 + threshold * 0.29);
   if (summer > 0.25 && threshold > 0.88)
     scene.mark(i, "'", color.halo, summer * (0.4 + 0.25 * scene.reeds[y]));

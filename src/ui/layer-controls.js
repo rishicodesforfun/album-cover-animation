@@ -20,7 +20,7 @@ export function effectParams(effect, params) {
 }
 
 export function selectionControls(selection) {
-  return `<div class="selection-status inline-error" role="status">${selection.status}</div>
+  return `<div class="selection-status keyboard-note" role="status">${selection.status}</div>
     <progress class="selection-progress" aria-label="${copy.downloading}" max="100" value="${selection.progress}" ${selection.downloading ? "" : "hidden"}></progress>
     <p class="panel-help">${copy.instruction}</p>
     ${Toggle(copy.negative, "negativePoint", false, "selection")}
@@ -37,14 +37,7 @@ function suggestions(name) {
   return ["float", "swing", "heartbeat", "glow", "shimmer"];
 }
 
-export function layerControls(
-  layers,
-  selected,
-  selection,
-  whole,
-  filter,
-  cards,
-) {
+export function layerControls(layers, selected, selection, whole) {
   const row = (id, name) =>
     `<button data-layer-select="${id}" aria-pressed="${(selected?.id || wholeLayerId) === id}">${escapeHTML(name)}</button>`;
   const style = selected
@@ -53,6 +46,7 @@ export function layerControls(
   return `<h2 class="panel-title">${copy.tab}</h2>
     <button id="select-element">${copy.select}</button>
     <div id="selection-controls" ${selection.active ? "" : "hidden"}>${selection.active ? selectionControls(selection) : ""}</div>
+    ${layers.length ? "" : '<p class="panel-help">No layers yet. Select an area to give it its own motion.</p>'}
     <div class="layer-list">
       ${row(wholeLayerId, copy.whole)}
       ${layers
@@ -62,8 +56,8 @@ export function layerControls(
             i,
           ) => `<div class="layer-item" data-layer-row="${layer.id}" draggable="true">
         ${row(layer.id, layer.name)}<div class="layer-actions">
-          <button data-layer-action="up" aria-label="${copy.moveUp}: ${escapeHTML(layer.name)}" ${i === layers.length - 1 ? "disabled" : ""}>↑</button>
-          <button data-layer-action="down" aria-label="${copy.moveDown}: ${escapeHTML(layer.name)}" ${i === 0 ? "disabled" : ""}>↓</button>
+          <button data-layer-action="up" aria-label="${copy.moveUp}: ${escapeHTML(layer.name)}" title="${copy.moveUp}" ${i === layers.length - 1 ? "disabled" : ""}>↑</button>
+          <button data-layer-action="down" aria-label="${copy.moveDown}: ${escapeHTML(layer.name)}" title="${copy.moveDown}" ${i === 0 ? "disabled" : ""}>↓</button>
           <button data-layer-action="visibility">${layer.visible ? copy.hide : copy.show}</button>
           <button data-layer-action="duplicate">${copy.duplicate}</button>
           <button data-layer-action="delete">${copy.remove}</button>
@@ -71,7 +65,7 @@ export function layerControls(
         )
         .join("")}
     </div>
-    <button id="randomize-layers">${copy.randomize}</button>
+    ${layers.length ? `<button id="randomize-layers">${copy.randomize}</button>` : ""}
     ${
       selected
         ? `<label class="control">${copy.name}<input type="text" data-group="layer" data-key="name" maxlength="48" value="${escapeHTML(selected.name)}"></label>
@@ -88,7 +82,5 @@ export function layerControls(
         .join("")}</div>`
         : ""
     }
-    <div class="control-group"><p class="eyebrow">${copy.choose}</p>
-      ${filter}<div class="element-effects">${cards}</div></div>
-    <h3 class="panel-title">${style.name}</h3>`;
+    ${selected ? `<h3 class="panel-title">${style.name}</h3>` : ""}`;
 }

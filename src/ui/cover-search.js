@@ -1,5 +1,5 @@
 import { coverCopy as copy } from "./content.js";
-import { escapeHTML, toast } from "./components.js";
+import { escapeHTML, Field, toast } from "./components.js";
 import { loadImage } from "../engine/image.js";
 
 const starts = [];
@@ -136,7 +136,7 @@ async function openCover(cover, signal) {
 }
 
 export function mountCoverSearch(root, select) {
-  root.innerHTML = `<label class="control">${copy.label}<input type="search" aria-label="${copy.label}" placeholder="${copy.placeholder}"></label><p class="inline-error" role="status"></p><div class="cover-results"></div><p class="keyboard-note cover-rights" hidden>${copy.rights}</p>`;
+  root.innerHTML = `${Field(copy.label, `type="search" placeholder="${copy.placeholder}"`)}<p class="inline-error" role="status"></p><div class="cover-results"></div><p class="keyboard-note cover-rights" hidden>${copy.rights}</p>`;
   const input = root.querySelector("input"),
     message = root.querySelector("[role=status]");
   const results = root.querySelector(".cover-results"),

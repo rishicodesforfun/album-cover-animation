@@ -1,4 +1,10 @@
-import { mountThemeToggle, themeToggle } from "./theme.js";
+import { mountPlayback } from "./editor-playback.js";
+import { mountPresetMenu } from "./editor-presets.js";
+import { mountImageChange } from "./editor-image.js";
+import { editorLayout } from "./editor-layout.js";
+import { renderPanel } from "./editor-panels.js";
+import { mountHint } from "./components/hint.js";
+import { mountThemeToggle } from "./theme.js";
 import {
   makeLayer,
   maxLayers,
@@ -9,38 +15,24 @@ import {
   imageKey,
 } from "../engine/layers.js";
 import { createSelection } from "./element-selection.js";
-import { layerControls, effectParams } from "./layer-controls.js";
 import { layerCopy } from "./content.js";
-import { effectFilter, mountEffectFilter } from "./effect-filter.js";
-import { mountCoverSearch } from "./cover-search.js";
-import { coverCopy } from "./content.js";
-import { isExporting } from "../engine/activity.js";
+import { mountEffectFilter } from "./effect-filter.js";
 import { Renderer } from "../engine/renderer.js";
 import { defaults, dimensions } from "../engine/state.js";
 import { setMask } from "../engine/mask.js";
-import { loadImage } from "../engine/image.js";
 import { effects, effectDefaults } from "../effects/index.js";
-import { wordmark, cards } from "./landing.js";
-import { icon } from "./icons.js";
-import { Slider, Select, Toggle, refreshSlider, toast } from "./components.js";
-import { styleControls } from "./style-controls.js";
+import { refreshSlider, toast } from "./components.js";
 import { History } from "./history.js";
 import { MaskPainter } from "./mask-painter.js";
 import { thumbnails } from "./thumbnails.js";
 import { exportDialog } from "./export-dialog.js";
-import { validatePreset, downloadJSON } from "./presets.js";
+import { validatePreset } from "./presets.js";
 
 export function editor(root, image, initialEffect = "pixelate", onHome) {
   let effect = effects.find((e) => e.id === initialEffect) || effects[0],
     params = effectDefaults(effect),
     style = { ...defaults },
     tab = "effect",
-    playing = !matchMedia("(prefers-reduced-motion: reduce)").matches,
-    time = 0,
-    last = performance.now(),
-    frame,
-    loop = "loop",
-    direction = 1,
     restoring = false,
     closeExport,
     layers = [],
@@ -55,12 +47,13 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
   const copyLayers = (items) =>
     items.map((layer) => ({ ...layer, params: { ...layer.params } }));
   setMask(null);
-  root.innerHTML = `<main class="editor"><header class="editor-header">${wordmark}<div class="editor-actions"><button id="change-image" class="quiet">Change image</button><button id="undo" class="icon-only" aria-label="Undo" title="Undo (Ctrl+Z)">${icon("undo")}</button><button id="redo" class="icon-only" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">${icon("redo")}</button><button id="randomize" title="Randomize effect settings">${icon("shuffle")}<span>Randomize</span></button>${themeToggle}<button id="export" class="primary">${icon("download")}Export</button></div><input id="change-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></header><div class="editor-layout"><aside class="effects-rail" aria-label="Animation effects"><p class="eyebrow">CHOOSE YOUR EFFECT</p>${effectFilter()}<div class="editor-effects">${cards()}</div></aside><section class="preview-area" aria-label="Animation preview"><div class="preview-top"><p class="eyebrow">LIVE PREVIEW</p><span class="caption" id="preview-size"></span></div><div class="preview-stage"><canvas id="preview" aria-label="Animated album cover"></canvas><canvas id="mask-overlay" tabindex="0" aria-label="Mask canvas. Arrow keys move the brush. Enter paints or places a shape." hidden></canvas><canvas id="selection-overlay" tabindex="0" aria-label="${layerCopy.instruction}" hidden></canvas></div><div class="transport"><button id="play" class="icon-only" aria-label="Pause animation"></button><input id="scrubber" type="range" aria-label="Timeline" min="0" max="5" step=".01" value="0"><span class="time" id="time-readout"></span></div><label class="loop-control">PLAYBACK<select id="loop" aria-label="Loop mode"><option value="loop">Loop</option><option value="ping-pong">Ping-pong</option><option value="once">Once</option></select></label><p class="preview-foot">SPACE TO PLAY / PAUSE · CTRL + Z TO UNDO<br>Your image stays on this device.</p><p id="editor-error" class="inline-error" role="alert"></p></section><aside class="control-panel" aria-label="Effect controls"><div class="tabs" role="tablist" aria-label="Settings"><button id="tab-effect" role="tab" aria-controls="settings-panel" data-tab="effect" aria-selected="true">EFFECT</button><button id="tab-style" role="tab" aria-controls="settings-panel" data-tab="style" aria-selected="false" tabindex="-1">STYLE</button><button id="tab-elements" role="tab" aria-controls="settings-panel" data-tab="elements" aria-selected="false" tabindex="-1">${layerCopy.tab}</button><button id="tab-mask" role="tab" aria-controls="settings-panel" data-tab="mask" aria-selected="false" tabindex="-1">MASK</button></div><div id="settings-panel" class="panel-content" role="tabpanel" aria-labelledby="tab-effect"></div></aside></div></main>`;
+  root.innerHTML = editorLayout();
   const q = (s) => root.querySelector(s),
     canvas = q("#preview"),
     renderer = new Renderer(canvas),
     overlay = q("#mask-overlay");
   mountThemeToggle(q(".theme-toggle"));
+  mountHint(q("#dismiss-hint"));
   mountEffectFilter(q(".effect-filter"), q(".editor-effects"));
   renderer.setImage(image);
   canvas.addEventListener("renderererror", (e) => fail(new Error(e.detail)));
@@ -101,12 +94,16 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     layers: copyLayers(old.layers),
   }));
   let stopThumbs = thumbnails(root, image, fail);
+  const playback = mountPlayback(root, () => style.duration, (time) =>
+    renderer.render(effect, params, style, time, { layers }), fail);
+  const changeImage = mountImageChange(root, replaceImage, fail);
   function fail(e) {
     q("#editor-error").textContent = e.message;
     toast(e.message);
   }
   function commit() {
     if (restoring) return;
+    playback.invalidate();
     history.push(snapshot());
     historyButtons();
   }
@@ -147,8 +144,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       q(".preview-stage").style.aspectRatio = `${w}/${h}`;
     }
     q("#preview-size").textContent = `${w} × ${h} · ${style.fps} FPS`;
-    q("#scrubber").max = style.duration;
-    time = Math.min(time, style.duration);
+    playback.resize();
     painter.draw();
     elementSelection.draw();
   }
@@ -160,87 +156,51 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       );
   }
   function panel() {
-    const el = q("#settings-panel");
-    el.setAttribute("aria-labelledby", `tab-${tab}`);
-    overlay.hidden = tab !== "mask";
-    painter.active = tab === "mask";
+    const group = q(`[data-panel="${tab}"]`);
+    overlay.hidden = tab !== "overlays";
+    painter.active = !overlay.hidden;
     painter.draw();
-    if (tab === "effect") {
-      const current = activeEffect();
-      el.innerHTML = `<p class="eyebrow">EFFECT</p><h2 class="panel-title">${current.name}</h2><p class="panel-help">Double-click a slider to reset it.</p>${effectParams(current, activeParams())}<div class="control-group"><button id="reset-effect">Reset effect</button></div>`;
-    }
-    if (tab === "elements") {
-      el.innerHTML =
-        layerControls(
-          layers,
-          selectedLayer(),
-          elementSelection,
-          effect,
-          effectFilter(),
-          cards(),
-        ) + effectParams(activeEffect(), activeParams());
-      mountEffectFilter(
-        el.querySelector(".effect-filter"),
-        el.querySelector(".element-effects"),
-      );
-      selection();
-    }
-    if (tab === "style") el.innerHTML = styleControls(style);
-    if (tab === "mask")
-      el.innerHTML = `<p class="eyebrow">PICK WHAT MOVES</p><h2 class="panel-title">Leave a little still.</h2><p class="panel-help">Draw over the preview. The effect stays inside your mask. Clear restores the full image.</p><div class="tool-buttons" aria-label="Mask tools">${["brush", "rectangle", "ellipse"].map((t) => `<button data-tool="${t}" aria-pressed="${painter.tool === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>${Slider({ key: "brushSize", label: "Brush / shape size", min: 10, max: 300, step: 1, default: 90 }, painter.size, "mask")}${Slider({ key: "feather", label: "Feather", min: 0, max: 50, step: 1, default: 0 }, style.feather)}${Toggle("Invert mask", "invert", style.invert)}<button id="clear-mask">Clear mask</button><button id="add-mask-layer">${layerCopy.addMask}</button><div class="control-group"><p class="keyboard-note">KEYBOARD MASKING<br>Focus the preview canvas. Arrow keys move the cursor. Shift + arrows moves faster. Enter paints a dot or places the selected shape.</p><button id="focus-mask" class="quiet">Focus mask canvas</button></div>`;
+    if (!group) return;
+    const el = group.querySelector(".collapsible-content");
+    const current = document.activeElement;
+    const focusedId = el.contains(current) ? current.id : "";
+    const opened = [...el.querySelectorAll("details")].map(
+      (details) => details.open,
+    );
+    const presetName = q("#preset-name")?.value;
+    const reuse = q("#reuse-preset")?.checked;
+    el.innerHTML = renderPanel(tab, {
+      effect: activeEffect(),
+      params: activeParams(),
+      style,
+      painter,
+      layers,
+      selected: selectedLayer(),
+      selection: elementSelection,
+      whole: effect,
+    });
+    el.querySelectorAll("details").forEach((details, i) => {
+      if (opened[i] !== undefined) details.open = opened[i];
+    });
+    if (presetName !== undefined && q("#preset-name"))
+      q("#preset-name").value = presetName;
+    if (reuse !== undefined && q("#reuse-preset"))
+      q("#reuse-preset").checked = reuse;
+    if (focusedId)
+      el.querySelector("#" + CSS.escape(focusedId))?.focus({
+        preventScroll: true,
+      });
+    selection();
     stopThumbs.refresh();
   }
+
   function setTab(next) {
-    if (next !== "elements") elementSelection.cancel();
+    if (next !== "layers") elementSelection.cancel();
+    q(`[data-panel="${tab}"] .collapsible-content`)?.replaceChildren();
     tab = next;
-    root.querySelectorAll("[data-tab]").forEach((b) => {
-      b.setAttribute("aria-selected", b.dataset.tab === tab);
-      b.tabIndex = b.dataset.tab === tab ? 0 : -1;
-    });
+    for (const group of root.querySelectorAll("[data-panel]"))
+      group.open = group.dataset.panel === tab;
     panel();
-  }
-  function setPlaying(value) {
-    playing = value;
-    q("#play").innerHTML = icon(playing ? "pause" : "play");
-    q("#play").setAttribute(
-      "aria-label",
-      playing ? "Pause animation" : "Play animation",
-    );
-  }
-  function tick(now) {
-    const delta = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    if (!document.hidden) {
-      if (playing && !closeExport) {
-        time += delta * direction;
-        if (time >= style.duration) {
-          if (loop === "once") {
-            time = style.duration;
-            setPlaying(false);
-          } else if (loop === "ping-pong") {
-            time = style.duration;
-            direction = -1;
-          } else time = 0;
-        }
-        if (time < 0) {
-          time = 0;
-          direction = 1;
-        }
-      }
-      try {
-        if (!isExporting())
-          renderer.render(effect, params, style, time, { layers });
-      } catch (e) {
-        setPlaying(false);
-        fail(e);
-        return;
-      }
-      q("#scrubber").value = time;
-      refreshSlider(q("#scrubber"));
-      q("#time-readout").textContent =
-        `${time.toFixed(2)} / ${style.duration.toFixed(1)}s`;
-    }
-    frame = requestAnimationFrame(tick);
   }
   function updateInput(input) {
     const { key, group } = input.dataset;
@@ -265,6 +225,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       }
       if (key === "aspect" || key === "duration" || key === "fps") resize();
     }
+    playback.invalidate();
     if (input.type === "range") refreshSlider(input);
     painter.draw();
   }
@@ -279,25 +240,12 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       commit();
     }
   });
-  q(".tabs").onclick = (e) => {
-    const b = e.target.closest("[data-tab]");
-    if (b) setTab(b.dataset.tab);
-  };
-  q(".tabs").onkeydown = (e) => {
-    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-      e.preventDefault();
-      const tabs = ["effect", "style", "elements", "mask"];
-      let i = tabs.indexOf(tab);
-      i =
-        e.key === "Home"
-          ? 0
-          : e.key === "End"
-            ? tabs.length - 1
-            : (i + (e.key === "ArrowRight" ? 1 : 3)) % 4;
-      setTab(tabs[i]);
-      q(`#tab-${tab}`).focus();
-    }
-  };
+  q("#settings-panel").addEventListener("click", (event) => {
+    const group = event.target.closest("summary")?.parentElement;
+    if (!group?.dataset.panel) return;
+    event.preventDefault();
+    setTab(group.open ? "" : group.dataset.panel);
+  });
   function pickEffect(id) {
     const shader = effects.find((e) => e.id === id);
     if (!shader) return;
@@ -317,21 +265,9 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     const button = event.target.closest("[data-effect]");
     if (button) pickEffect(button.dataset.effect);
   };
-  q("#play").onclick = () => {
-    if (time >= style.duration) time = 0;
-    setPlaying(!playing);
-  };
-  q("#scrubber").oninput = (e) => {
-    time = Number(e.target.value);
-    setPlaying(false);
-  };
-  q("#loop").onchange = (e) => {
-    loop = e.target.value;
-    direction = 1;
-  };
   q("#undo").onclick = () => restore(history.undo());
   q("#redo").onclick = () => restore(history.redo());
-  q("#randomize").onclick = () => {
+  function randomize() {
     const randomized = Object.fromEntries(
       activeEffect().params.map((p) => [
         p.key,
@@ -348,43 +284,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     style.seed = Math.floor(Math.random() * 100000);
     panel();
     commit();
-  };
-  let closeChange;
-  q("#change-image").onclick = () => {
-    const dialog = document.createElement("dialog");
-    dialog.setAttribute("aria-label", coverCopy.change);
-    dialog.innerHTML = `<div class="dialog-head"><h2>${coverCopy.change}</h2><button type="button" aria-label="${coverCopy.close}">${icon("close")}</button></div><button type="button" id="upload-local">${coverCopy.upload}</button><div class="change-cover-search"></div>`;
-    document.body.append(dialog);
-    const stop = mountCoverSearch(
-      dialog.querySelector(".change-cover-search"),
-      (next) => {
-        dialog.close();
-        replaceImage(next);
-      },
-    );
-    dialog.querySelector(".dialog-head button").onclick = () => dialog.close();
-    dialog.querySelector("#upload-local").onclick = () => {
-      dialog.close();
-      q("#change-file").click();
-    };
-    dialog.onclose = () => {
-      stop();
-      dialog.remove();
-      closeChange = null;
-    };
-    closeChange = () => dialog.close();
-    dialog.showModal();
-  };
-  q("#change-file").onchange = async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      replaceImage(await loadImage(file));
-    } catch (error) {
-      fail(error);
-    }
-  };
+  }
   function replaceImage(nextImage) {
     try {
       imageVersion++;
@@ -411,7 +311,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     }
   }
   q("#export").onclick = () => {
-    setPlaying(false);
+    playback.pause();
     closeExport = exportDialog({
       image,
       effect,
@@ -436,11 +336,11 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     params: { ...params },
     style: { ...style },
   });
-  const applyPreset = async (data) => {
+  const applyPreset = async (data, reuseMasks) => {
     const parsed = validatePreset(data);
     const version = imageVersion;
     const reuse =
-      q("#reuse-preset")?.checked ||
+      reuseMasks ||
       (data.imageKey && data.imageKey !== imageKey(image));
     const nextLayers = await readLayers(image, data.layers, reuse);
     if (version !== imageVersion) return;
@@ -455,6 +355,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     commit();
     toast(reuse && layers.length ? layerCopy.reselectNotice : "Preset loaded.");
   };
+  mountPresetMenu(q("#settings-panel"), preset, applyPreset, fail);
   q("#settings-panel").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -544,6 +445,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
         painter.tool = b.dataset.tool;
         panel();
       }
+      if (b.id === "randomize") randomize();
       if (b.id === "reset-effect") {
         if (selectedLayer())
           selectedLayer().params = effectDefaults(activeEffect());
@@ -558,38 +460,8 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
         panel();
         commit();
       }
-      if (b.id === "save-preset") {
-        const name = q("#preset-name").value.trim();
-        if (!name) throw new Error("Give this preset a name.");
-        localStorage.setItem(`anim-album:${name}`, JSON.stringify(preset()));
-        toast(`Saved “${name}” on this device.`);
-      }
-      if (b.id === "load-preset") {
-        const data = localStorage.getItem(
-          `anim-album:${q("#preset-name").value.trim()}`,
-        );
-        if (!data)
-          throw new Error(
-            "No saved preset with that name. Enter the name you saved.",
-          );
-        await applyPreset(JSON.parse(data));
-      }
-      if (b.id === "export-preset") downloadJSON(preset());
-      if (b.id === "import-preset") q("#preset-file").click();
     } catch (error) {
       fail(error);
-    }
-  });
-  q("#settings-panel").addEventListener("change", async (e) => {
-    if (e.target.id === "preset-file") {
-      try {
-        const f = e.target.files[0];
-        if (!f) return;
-        if (f.size > 3500000) throw new Error(layerCopy.invalidPreset);
-        await applyPreset(JSON.parse(await f.text()));
-      } catch (error) {
-        fail(error);
-      }
     }
   });
   function randomEffect() {
@@ -635,7 +507,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       }
       elementSelection.cancel();
       resize();
-      setTab("elements");
+      setTab("layers");
       selection();
       commit();
     } finally {
@@ -673,17 +545,18 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
   };
   function keyboard(e) {
     if (
-      closeExport ||
+      closeExport || changeImage.open ||
       e.target.closest("input,select,textarea,[contenteditable]")
     )
       return;
     if (
       e.code === "Space" &&
       e.target !== overlay &&
-      e.target !== selectionOverlay
+      e.target !== selectionOverlay &&
+      !e.target.closest("button,summary,a")
     ) {
       e.preventDefault();
-      setPlaying(!playing);
+      playback.toggle();
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
@@ -691,23 +564,15 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     }
   }
   document.addEventListener("keydown", keyboard);
-  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-  const motionChanged = () => {
-    if (motionPreference.matches) setPlaying(false);
-  };
-  motionPreference.addEventListener("change", motionChanged);
   resize();
   panel();
   selection();
   historyButtons();
-  setPlaying(playing);
-  frame = requestAnimationFrame(tick);
   q("#play").focus({ preventScroll: true });
   return () => {
-    motionPreference.removeEventListener("change", motionChanged);
-    cancelAnimationFrame(frame);
+    playback.destroy();
     closeExport?.();
-    closeChange?.();
+    changeImage.destroy();
     stopThumbs();
     elementSelection.reset();
     imageVersion++;

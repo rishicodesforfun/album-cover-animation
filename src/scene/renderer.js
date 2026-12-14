@@ -1,5 +1,5 @@
 // Shade a reusable cell grid, then blit pre-rendered glyphs to the visible canvas.
-import { color, glyphs, grid, gustRadius, opacity, tau } from "./config.js";
+import { glyphs, grid, gustRadius, opacity } from "./config.js";
 import { atlasColor, paletteLength } from "./palettes.js";
 import { sky } from "./layers/sky.js";
 import { celestial } from "./layers/celestial.js";
@@ -20,6 +20,8 @@ export class SceneRenderer {
     this.ctx = canvas.getContext("2d");
     this.atlas = document.createElement("canvas");
     this.atlasCtx = this.atlas.getContext("2d");
+    this.mask = document.createElement("canvas");
+    this.maskCtx = this.mask.getContext("2d");
     this.mood = transition.current;
     this.weights = transition.weights;
     this.palette = transition.palette;
@@ -39,8 +41,9 @@ export class SceneRenderer {
     if (low)
       cols = Math.max(Math.min(cols, grid.minCols), Math.floor(cols * 0.75));
     const ratio = Math.min(devicePixelRatio || 1, grid.dpr);
-    const w = Math.max(1, Math.round(width * ratio)),
-      h = Math.max(1, Math.round(height * ratio));
+    const tw = Math.max(1, Math.round(width * ratio / cols)),
+      th = Math.max(1, Math.round(height * ratio / rows));
+    const w = tw * cols, h = th * rows;
     if (
       this.cols === cols &&
       this.rows === rows &&
@@ -53,15 +56,16 @@ export class SceneRenderer {
     this.canvas.height = h;
     this.cols = cols;
     this.rows = rows;
-    this.dx = w / cols;
-    this.dy = h / rows;
-    this.tw = Math.ceil(this.dx);
-    this.th = Math.ceil(this.dy);
+    this.tw = tw;
+    this.th = th;
     this.atlas.width = this.tw * glyphs.length;
     this.atlas.height = this.th * paletteLength;
+    this.atlasMask = null;
     this.cells = new Uint8Array(cols * rows);
     this.colors = new Uint8Array(cols * rows);
     this.alphas = new Uint8Array(cols * rows);
+    this.previous = new Uint16Array(cols * rows);
+    this.previous.fill(0xffff);
     this.cloudA = new Float32Array(cols);
     this.cloudB = new Float32Array(cols);
     this.ridge = new Float32Array(cols * 3);
@@ -72,16 +76,27 @@ export class SceneRenderer {
   }
   paintAtlas(paper) {
     this.paper = paper;
+    this.previous.fill(0xffff);
     const { atlasCtx: ctx, tw, th } = this;
-    ctx.clearRect(0, 0, this.atlas.width, this.atlas.height);
-    ctx.font = `500 ${Math.round(th * 0.9)}px "Geist Mono Variable", monospace`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    if (!this.atlasMask) {
+      const { mask, maskCtx } = this;
+      mask.width = this.atlas.width;
+      mask.height = th;
+      maskCtx.font = `500 ${Math.round(th * 0.9)}px "Geist Mono Variable", monospace`;
+      maskCtx.textAlign = "center";
+      maskCtx.textBaseline = "middle";
+      for (let tile = 1; tile < glyphs.length; tile++)
+        maskCtx.fillText(glyphs[tile], (tile + 0.5) * tw, th * 0.53);
+      this.atlasMask = ctx.createPattern(mask, "repeat-y");
+    }
     for (let shade = 0; shade < paletteLength; shade++) {
       ctx.fillStyle = atlasColor(this.palette, shade, paper);
-      for (let tile = 1; tile < glyphs.length; tile++)
-        ctx.fillText(glyphs[tile], (tile + 0.5) * tw, (shade + 0.53) * th);
+      ctx.fillRect(0, shade * th, this.atlas.width, th);
     }
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = this.atlasMask;
+    ctx.fillRect(0, 0, this.atlas.width, this.atlas.height);
+    ctx.globalCompositeOperation = "source-over";
   }
   mark(i, char, shade, alpha) {
     if (alpha < 0.055) return;
@@ -109,7 +124,7 @@ export class SceneRenderer {
     }
   }
   render(phase, scroll, motion) {
-    const { ctx, canvas, cols, rows, dx, dy, tw, th } = this;
+    const { ctx, canvas, cols, rows, tw, th } = this;
     cloudLines(this, phase);
     ridgeLines(this, phase, scroll);
     slopeLines(this, phase);
@@ -137,33 +152,38 @@ export class SceneRenderer {
     const canvasOpacity = base * (1 - scroll * 0.8);
     if (this.lastOpacity !== canvasOpacity) {
       canvas.style.opacity = canvasOpacity;
+      canvas.style.translate = `0 ${scroll * 15}%`;
       this.lastOpacity = canvasOpacity;
     }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const offset = scroll * canvas.height * 0.15;
-    let previous = -1;
+    if (this.lastFlash !== flash) {
+      canvas.style.filter = flash ? `brightness(${1 + flash})` : "";
+      this.lastFlash = flash;
+    }
+    let previousAlpha = -1;
     for (let y = 0; y < rows; y++) {
-      const py = y * dy + offset;
-      if (py >= canvas.height) break;
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x,
           glyph = this.cells[i];
+        const shade = this.colors[i], a = this.alphas[i];
+        const key = glyph ? glyph | (shade << 5) | (a << 10) : 0;
+        if (this.previous[i] === key) continue;
+        if (this.previous[i]) ctx.clearRect(x * tw, y * th, tw, th);
+        this.previous[i] = key;
         if (!glyph) continue;
-        const a = this.alphas[i];
-        if (a !== previous) {
-          ctx.globalAlpha = Math.min(1, (a / 15) * (1 + flash));
-          previous = a;
+        if (a !== previousAlpha) {
+          ctx.globalAlpha = a / 15;
+          previousAlpha = a;
         }
         ctx.drawImage(
           this.atlas,
           glyph * tw,
-          this.colors[i] * th,
+          shade * th,
           tw,
           th,
-          x * dx,
-          py,
-          dx,
-          dy,
+          x * tw,
+          y * th,
+          tw,
+          th,
         );
       }
     }
