@@ -1,99 +1,55 @@
-#signal-hill {
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+#signal-hill,
+.scene-bloom {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0;
+  mask-image: linear-gradient(var(--neutral-black) 55%, transparent);
 }
-.hero h1::before {
-  content: "";
-  position: absolute;
-  inset: -12% 0 auto;
-  z-index: -1;
-  height: 260px;
-  pointer-events: none;
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
+.scene-bloom {
+  filter: blur(18px);
+  opacity: 0.4;
+  mix-blend-mode: screen;
+}
+.lite .scene-bloom {
+  display: none;
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at 50% 37%,
-      color-mix(in srgb, var(--bg) 94%, transparent) 8%,
-      color-mix(in srgb, var(--bg) 32%, transparent) 43%,
-      transparent 68%
-    ),
-    linear-gradient(0deg, var(--bg), transparent 31%);
+  background: radial-gradient(
+    ellipse min(520px, 64vw) 300px at 50% 39%,
+    color-mix(in srgb, var(--bg) 50%, transparent),
+    transparent 100%
+  );
 }
-.scene-controls {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 400px);
-  margin: 36px auto 0 max(0px, calc((100% - var(--container)) / 2));
-  padding: 12px;
-  display: grid;
-  gap: 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(16px);
-  box-shadow: var(--shadow);
-  text-align: start;
-}
-.segmented-row {
-  min-width: 0;
-}
-.segmented-row > span {
-  display: block;
-  margin: 0 8px 4px;
-}
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
-  border: 1px solid var(--border);
+#pause-scene {
+  position: absolute;
+  z-index: 2;
+  width: var(--control-size);
   border-radius: var(--radius-pill);
-  padding: 2px;
-  background: var(--bg-raised);
+  left: max(var(--gutter), calc((100% - var(--container)) / 2));
+  bottom: 104px;
+  background-color: var(--glass-base);
 }
-.segmented button {
-  min-height: var(--control-size);
-  padding: 0 4px;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  background: transparent;
-  font-size: 13px;
-}
-.segmented button:hover {
-  background: var(--surface-hover);
-}
-.segmented button[aria-pressed="true"],
-.scene-auto[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
-}
-.scene-status {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline-start: 8px;
-}
-.scene-caption {
-  color: var(--text-muted);
-  font: 12px var(--mono);
-}
-.scene-auto {
-  border-radius: var(--radius-pill);
-  font-size: 13px;
+#pause-scene[hidden] {
+  display: none;
 }
 @media (max-width: 639px) {
-  .scene-controls {
-    margin: 24px auto 0;
+  .hero::after {
+    background: radial-gradient(
+      ellipse 70vw 330px at 50% 37%,
+      color-mix(in srgb, var(--bg) 50%, transparent),
+      transparent 100%
+    );
   }
 }

@@ -113,6 +113,7 @@ export function mountAlbumSearch(root, { select, upload, rotate = false }) {
     input.removeAttribute("aria-activedescendant");
     list.replaceChildren();
     status.textContent = "";
+    status.classList.remove("has-error");
   }
   async function run(kind) {
     reset();
@@ -132,11 +133,12 @@ export function mountAlbumSearch(root, { select, upload, rotate = false }) {
       '<div class="album-skeleton" aria-hidden="true"></div>'.repeat(3);
     status.textContent = "Searching…";
     try {
-      rows = (await suggest(query, signal, kind)).slice(
+      const results = (await suggest(query, signal, kind)).slice(
         0,
         compact.matches ? config.MOBILE_ROWS : config.MAX_ROWS,
       );
       if (number !== sequence) return;
+      rows = results;
       list.innerHTML = rows
         .map(
           (row, i) => `

@@ -94,7 +94,7 @@ export function buildPalettes() {
             return graded.map((v) =>
               Math.max(
                 0,
-                ((luma + (v - luma) * mood.saturation) * mood.contrast -
+                ((luma + (v - luma) * mood.saturation * 1.15) * mood.contrast -
                   (mood.contrast - 1) * 0.13) *
                   (luminous ? 1 : mood.light),
               ),
@@ -105,7 +105,6 @@ export function buildPalettes() {
   );
 }
 
-export function atlasColor(palette, i, paper) {
-  const factor = paper ? 0.75 : 1;
-  return `rgb(${srgb(palette[3 * i]) * factor}, ${srgb(palette[3 * i + 1]) * factor}, ${srgb(palette[3 * i + 2]) * factor})`;
+export function atlasColor(palette, i) {
+  return `rgb(${srgb(palette[3 * i])}, ${srgb(palette[3 * i + 1])}, ${srgb(palette[3 * i + 2])})`;
 }

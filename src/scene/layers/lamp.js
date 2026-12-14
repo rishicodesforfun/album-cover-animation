@@ -6,9 +6,7 @@ export function lamp(scene, phase) {
   const base = ground[x] + 1,
     top = base - 13;
   const lampX = x + 3;
-  const glow = scene.paper
-    ? 0
-    : mood.glow * (1 + mood.storm * 0.08 * Math.sin(phase * tau * 29));
+  const glow = mood.glow * (1 + mood.storm * 0.08 * Math.sin(phase * tau * 29));
   if (glow > 0.025) {
     for (let dy = -7; dy <= 7; dy++) {
       for (let dx = -7; dx <= 7; dx++) {
@@ -39,13 +37,7 @@ export function lamp(scene, phase) {
   for (let y = top; y <= base; y++) scene.plot(x, y, "|", color.silhouette, 1);
   for (let dx = 0; dx < 4; dx++)
     scene.plot(x + dx, top, "-", color.silhouette, 1);
-  scene.plot(
-    lampX,
-    top + 1,
-    "o",
-    scene.paper ? color.silhouette : color.lamp,
-    1,
-  );
+  scene.plot(lampX, top + 1, "o", color.lamp, 1);
   const benchX = x - 13;
   for (let dx = 0; dx < 9; dx++) {
     const xx = benchX + dx;

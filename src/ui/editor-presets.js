@@ -13,7 +13,15 @@ export function mountPresetMenu(panel, snapshot, apply, error) {
     const button = event.target.closest("button");
     if (!button) return;
     const { id } = button;
-    if (!["save-preset", "load-preset", "export-preset", "import-preset"].includes(id)) return;
+    if (
+      ![
+        "save-preset",
+        "load-preset",
+        "export-preset",
+        "import-preset",
+      ].includes(id)
+    )
+      return;
     try {
       if (id === "export-preset") {
         downloadJSON(snapshot());
@@ -30,7 +38,10 @@ export function mountPresetMenu(panel, snapshot, apply, error) {
         toast(`Saved “${name}” on this device.`);
       } else {
         const data = localStorage.getItem(prefix + name);
-        if (!data) throw new Error("No saved preset with that name. Enter the name you saved.");
+        if (!data)
+          throw new Error(
+            "No saved preset with that name. Enter the name you saved.",
+          );
         await load(data);
       }
     } catch (problem) {

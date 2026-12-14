@@ -1,15 +1,13 @@
+import { mountEditorLayers } from "./editor-layers.js";
+import { coverGlow } from "./cover-glow.js";
 import { mountPlayback } from "./editor-playback.js";
 import { mountPresetMenu } from "./editor-presets.js";
 import { mountImageChange } from "./editor-image.js";
 import { editorLayout } from "./editor-layout.js";
 import { renderPanel } from "./editor-panels.js";
 import { mountHint } from "./components/hint.js";
-import { mountThemeToggle } from "./theme.js";
 import {
-  makeLayer,
-  maxLayers,
   wholeLayerId,
-  maskFromAlpha,
   serializeLayers,
   readLayers,
   imageKey,
@@ -28,19 +26,25 @@ import { thumbnails } from "./thumbnails.js";
 import { exportDialog } from "./export-dialog.js";
 import { validatePreset } from "./presets.js";
 
-export function editor(root, image, initialEffect = "pixelate", onHome) {
-  let effect = effects.find((e) => e.id === initialEffect) || effects[0],
-    params = effectDefaults(effect),
-    style = { ...defaults },
+export function editor(
+  root,
+  image,
+  initialEffect = "pixelate",
+  onHome,
+  initialPreset,
+) {
+  let effect =
+      initialPreset?.effect ??
+      (effects.find((e) => e.id === initialEffect) || effects[0]),
+    params = initialPreset
+      ? { ...initialPreset.params }
+      : effectDefaults(effect),
+    style = { ...defaults, ...initialPreset?.style },
     tab = "effect",
     restoring = false,
     closeExport,
-    layers = [],
-    selectedId = wholeLayerId,
-    replacementId = null,
-    layerBusy = false,
     imageVersion = 0;
-  const selectedLayer = () => layers.find((layer) => layer.id === selectedId);
+  const selectedLayer = () => layerState.selected();
   const activeEffect = () =>
     effects.find((item) => item.id === selectedLayer()?.effectId) || effect;
   const activeParams = () => selectedLayer()?.params || params;
@@ -52,10 +56,20 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     canvas = q("#preview"),
     renderer = new Renderer(canvas),
     overlay = q("#mask-overlay");
-  mountThemeToggle(q(".theme-toggle"));
   mountHint(q("#dismiss-hint"));
   mountEffectFilter(q(".effect-filter"), q(".editor-effects"));
   renderer.setImage(image);
+  const tint = coverGlow(q(".preview-area"));
+  tint(image);
+  const narrow = matchMedia("(max-width: 899px)");
+  const exportButton = q("#export");
+  function positionExport() {
+    q(narrow.matches ? "#mobile-export" : ".editor-actions").append(
+      exportButton,
+    );
+  }
+  positionExport();
+  narrow.addEventListener("change", positionExport);
   canvas.addEventListener("renderererror", (e) => fail(new Error(e.detail)));
   const painter = new MaskPainter(overlay, image, () => commit());
   const selectionOverlay = q("#selection-overlay");
@@ -66,6 +80,35 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     updateSelection,
     fail,
   );
+  const layerState = mountEditorLayers(q("#settings-panel"), {
+    painter,
+    selection: elementSelection,
+    refreshSelection: updateSelection,
+    panel,
+    fail,
+    image: () => image,
+    imageVersion: () => imageVersion,
+    style: () => style,
+    activeEffect,
+    activeParams,
+    pickEffect,
+    setWholeEffect(next) {
+      effect = next;
+      params = effectDefaults(next);
+    },
+    changed() {
+      resize();
+      panel();
+      commit();
+    },
+    added() {
+      resize();
+      setTab("layers");
+      commit();
+    },
+  });
+  if (initialPreset?.layers?.length)
+    layerState.items = copyLayers(initialPreset.layers);
   function updateSelection() {
     const controls = q("#selection-controls");
     if (!controls) return;
@@ -77,15 +120,15 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       progress.hidden = !elementSelection.downloading;
       progress.value = elementSelection.progress;
     }
-    if (confirm) confirm.disabled = !elementSelection.mask || layerBusy;
+    if (confirm) confirm.disabled = !elementSelection.mask || layerState.busy;
   }
   const snapshot = () => ({
     effect: effect.id,
     params: { ...params },
     style: { ...style },
     mask: painter.snapshot(),
-    layers: copyLayers(layers),
-    selectedId,
+    layers: copyLayers(layerState.items),
+    selectedId: layerState.selectedId,
   });
   const history = new History(snapshot(), (old) => ({
     ...old,
@@ -94,8 +137,15 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     layers: copyLayers(old.layers),
   }));
   let stopThumbs = thumbnails(root, image, fail);
-  const playback = mountPlayback(root, () => style.duration, (time) =>
-    renderer.render(effect, params, style, time, { layers }), fail);
+  const playback = mountPlayback(
+    root,
+    () => style.duration,
+    (time) =>
+      renderer.render(effect, params, style, time, {
+        layers: layerState.items,
+      }),
+    fail,
+  );
   const changeImage = mountImageChange(root, replaceImage, fail);
   function fail(e) {
     q("#editor-error").textContent = e.message;
@@ -118,8 +168,8 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     effect = effects.find((e) => e.id === data.effect);
     params = data.params;
     style = data.style;
-    layers = data.layers;
-    selectedId = data.selectedId;
+    layerState.items = data.layers;
+    layerState.selectedId = data.selectedId;
     elementSelection.cancel();
     painter.feather = style.feather;
     await painter.restore(data.mask);
@@ -134,7 +184,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       style.aspect,
       image,
       Math.min(
-        layers.length >= 3 ? 640 : 1080,
+        layerState.items.length >= 3 ? 640 : 1080,
         Math.max(image.width, image.height),
       ),
     );
@@ -174,7 +224,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       params: activeParams(),
       style,
       painter,
-      layers,
+      layers: layerState.items,
       selected: selectedLayer(),
       selection: elementSelection,
       whole: effect,
@@ -289,10 +339,11 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     try {
       imageVersion++;
       elementSelection.reset();
-      layers = [];
-      selectedId = wholeLayerId;
+      layerState.items = [];
+      layerState.selectedId = wholeLayerId;
       image = nextImage;
       renderer.setImage(image);
+      tint(image);
       stopThumbs();
       stopThumbs = thumbnails(root, image, fail);
       painter.canvas.width = image.width;
@@ -317,7 +368,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       effect,
       params: { ...params },
       style: { ...style },
-      layers: copyLayers(layers),
+      layers: copyLayers(layerState.items),
       onClose: () => {
         closeExport = null;
         q("#export").focus();
@@ -331,7 +382,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
   const preset = () => ({
     version: 1,
     imageKey: imageKey(image),
-    layers: serializeLayers(layers),
+    layers: serializeLayers(layerState.items),
     effect: effect.id,
     params: { ...params },
     style: { ...style },
@@ -340,107 +391,29 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
     const parsed = validatePreset(data);
     const version = imageVersion;
     const reuse =
-      reuseMasks ||
-      (data.imageKey && data.imageKey !== imageKey(image));
+      reuseMasks || (data.imageKey && data.imageKey !== imageKey(image));
     const nextLayers = await readLayers(image, data.layers, reuse);
     if (version !== imageVersion) return;
     effect = effects.find((e) => e.id === parsed.effect);
     params = parsed.params;
-    layers = nextLayers;
-    selectedId = wholeLayerId;
+    layerState.items = nextLayers;
+    layerState.selectedId = wholeLayerId;
     style = { ...parsed.style, invert: style.invert, feather: style.feather };
     resize();
     selection();
     panel();
     commit();
-    toast(reuse && layers.length ? layerCopy.reselectNotice : "Preset loaded.");
+    toast(
+      reuse && layerState.items.length
+        ? layerCopy.reselectNotice
+        : "Preset loaded.",
+    );
   };
   mountPresetMenu(q("#settings-panel"), preset, applyPreset, fail);
   q("#settings-panel").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     try {
-      if (b.dataset.effect) {
-        pickEffect(b.dataset.effect);
-        return;
-      }
-      if (b.dataset.suggestion) {
-        pickEffect(b.dataset.suggestion);
-        return;
-      }
-      if (b.dataset.layerSelect) {
-        selectedId = b.dataset.layerSelect;
-        panel();
-        selection();
-        return;
-      }
-      if (b.dataset.layerAction) {
-        const target = layers.find(
-          (layer) =>
-            layer.id === b.closest("[data-layer-row]").dataset.layerRow,
-        );
-        const index = layers.indexOf(target);
-        if (b.dataset.layerAction === "up") reorder(index, index + 1);
-        if (b.dataset.layerAction === "down") reorder(index, index - 1);
-        if (b.dataset.layerAction === "visibility")
-          target.visible = !target.visible;
-        if (b.dataset.layerAction === "duplicate") {
-          if (layers.length >= maxLayers - 1) throw new Error(layerCopy.limit);
-          const clone = {
-            ...target,
-            id: crypto.randomUUID(),
-            name: `${target.name} ${layerCopy.copy}`.slice(0, 48),
-            params: { ...target.params },
-          };
-          layers.splice(index + 1, 0, clone);
-          selectedId = clone.id;
-        }
-        if (b.dataset.layerAction === "delete") {
-          layers.splice(index, 1);
-          if (selectedId === target.id) selectedId = wholeLayerId;
-        }
-        resize();
-        panel();
-        selection();
-        commit();
-        return;
-      }
-      if (b.id === "select-element" || b.id === "reselect-element") {
-        replacementId = b.id === "reselect-element" ? selectedId : null;
-        if (!replacementId && layers.length >= maxLayers - 1)
-          throw new Error(layerCopy.limit);
-        elementSelection.start();
-        panel();
-        return;
-      }
-      if (b.id === "cancel-element") {
-        elementSelection.cancel();
-        panel();
-        return;
-      }
-      if (b.id === "confirm-element")
-        await addLayer(elementSelection.mask, replacementId);
-      if (b.id === "add-mask-layer") {
-        if (!painter.hasMask) throw new Error(layerCopy.noMask);
-        const pending = selectedLayer();
-        await addLayer(
-          maskFromAlpha(painter.canvas, style.invert),
-          pending && !pending.mask ? pending.id : null,
-          true,
-        );
-      }
-      if (b.id === "randomize-layers") {
-        effect = randomEffect();
-        params = effectDefaults(effect);
-        for (const layer of layers) {
-          const shader = randomEffect();
-          layer.effectId = shader.id;
-          layer.params = effectDefaults(shader);
-        }
-        panel();
-        selection();
-        commit();
-      }
       if (b.dataset.tool) {
         painter.tool = b.dataset.tool;
         panel();
@@ -464,88 +437,10 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
       fail(error);
     }
   });
-  function randomEffect() {
-    return effects[Math.floor(Math.random() * effects.length)];
-  }
-  async function addLayer(mask, replaceId, manual = false) {
-    if (layerBusy) return;
-    if (!mask) throw new Error(layerCopy.noMask);
-    if (!replaceId && layers.length >= maxLayers - 1)
-      throw new Error(layerCopy.limit);
-    const version = imageVersion;
-    const existing = layers.find((layer) => layer.id === replaceId);
-    layerBusy = true;
-    updateSelection();
-    try {
-      const layer = await makeLayer(
-        image,
-        mask,
-        existing || {
-          name: `${layerCopy.element} ${layers.length + 1}`,
-          effectId: activeEffect().id,
-          params: activeParams(),
-          feather: manual ? style.feather : 2,
-        },
-      );
-      if (version !== imageVersion) return;
-      if (!layer) throw new Error(layerCopy.noMask);
-      if (existing) {
-        const index = layers.indexOf(existing);
-        if (index < 0) return;
-        layers.splice(index, 1, layer);
-      } else layers.push(layer);
-      selectedId = layer.id;
-      if (manual) {
-        painter.hasMask = false;
-        painter.ctx.clearRect(
-          0,
-          0,
-          painter.canvas.width,
-          painter.canvas.height,
-        );
-        painter.publish();
-      }
-      elementSelection.cancel();
-      resize();
-      setTab("layers");
-      selection();
-      commit();
-    } finally {
-      layerBusy = false;
-      updateSelection();
-    }
-  }
-  function reorder(from, to) {
-    if (from < 0 || to < 0 || to >= layers.length || from === to) return;
-    layers.splice(to, 0, ...layers.splice(from, 1));
-    panel();
-    commit();
-  }
-  let dragged;
-  const panelNode = q("#settings-panel");
-  panelNode.ondragstart = (e) => {
-    dragged = e.target.closest("[data-layer-row]")?.dataset.layerRow;
-    if (dragged) e.dataTransfer.setData("text/plain", dragged);
-  };
-  panelNode.ondragover = (e) => {
-    if (dragged && e.target.closest("[data-layer-row]")) e.preventDefault();
-  };
-  panelNode.ondragend = () => {
-    dragged = null;
-  };
-  panelNode.ondrop = (e) => {
-    const target = e.target.closest("[data-layer-row]")?.dataset.layerRow;
-    if (!target || !dragged) return;
-    e.preventDefault();
-    reorder(
-      layers.findIndex((layer) => layer.id === dragged),
-      layers.findIndex((layer) => layer.id === target),
-    );
-    dragged = null;
-  };
   function keyboard(e) {
     if (
-      closeExport || changeImage.open ||
+      closeExport ||
+      changeImage.open ||
       e.target.closest("input,select,textarea,[contenteditable]")
     )
       return;
@@ -571,6 +466,7 @@ export function editor(root, image, initialEffect = "pixelate", onHome) {
   q("#play").focus({ preventScroll: true });
   return () => {
     playback.destroy();
+    narrow.removeEventListener("change", positionExport);
     closeExport?.();
     changeImage.destroy();
     stopThumbs();

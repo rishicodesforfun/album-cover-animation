@@ -1,162 +1,162 @@
-import { mountThemeToggle, themeToggle } from "./theme.js";
-import { effectFilter, mountEffectFilter } from "./effect-filter.js";
-import { mountCoverSearch } from "./cover-search.js";
-import { content, coverCopy } from "./content.js";
-import { icon } from "./icons.js";
+import { Button } from "./components/button.js";
+import { toast } from "./components/toast.js";
+import { mountAlbumSearch } from "./album-search.js";
 import {
   mountSceneControls,
   sceneMarkup,
   sceneControls,
 } from "./scene-controls.js";
-import { thumbnails } from "./thumbnails.js";
-import { effects } from "../effects/index.js";
-import { sampleCover, loadImage } from "../engine/image.js";
-import { Button } from "./components/button.js";
-import { toast } from "./components.js";
+import { mountGallery } from "./effect-gallery.js";
+import { mountShowcase } from "./showcase.js";
+import { coverCopy } from "./content.js";
+import { icon } from "./icons.js";
+import { generatedCover } from "../showcase/covers.js";
+import { loadImage } from "../engine/image.js";
 
 export const wordmark =
-  '<a class="wordmark" href="#" aria-label="phanim home">phanim</a>';
-export function cards() {
-  return effects
-    .map(
-      (effect) => `
-      <button class="effect-card" data-effect="${effect.id}" data-tags="${effect.tags.join(" ")}" aria-label="Use ${effect.name}">
-        <canvas width="144" height="144" data-thumbnail="${effect.id}" aria-hidden="true"></canvas>
-        <span class="card-label">${effect.name}</span>
-      </button>`,
-    )
-    .join("");
+  '<a class="wordmark" href="#" aria-label="phanim home">phanim<span aria-hidden="true"></span></a>';
+function command(label) {
+  return `<div class="command-bar glass glass-2"><div class="command-search"></div>
+    ${Button({ label, glyph: "upload", variant: "primary" })}</div>`;
 }
+const formats = [
+  ["WebM", "A video clip for websites."],
+  ["GIF", "A loop that plays in most apps."],
+  ["PNG frames", "A lossless sequence for editing."],
+];
 
-export function landing(root, onImage) {
+export function landing(root, open) {
   root.innerHTML = `
-    <header class="site-header">
-      <div class="header-inner">
-        ${wordmark}
-        <nav aria-label="Main navigation"><a href="#effects">Effects</a><a href="#faq">FAQ</a>${themeToggle}</nav>
-      </div>
+    <header class="site-header glass">
+      ${wordmark}
+      ${Button({ id: "nav-upload", label: "Upload a cover", variant: "primary" })}
     </header>
     <main>
       <section class="hero">
         ${sceneMarkup}
         <div class="hero-content">
-          <h1>${content.hero.title}</h1>
-          <p class="lead">${content.hero.lead}</p>
-          <div class="upload-area">
-            ${Button({ id: "dropzone", label: "Upload a photo", glyph: "upload", variant: "primary" })}
-            <small>Or drop a PNG, JPG, or WEBP file here</small>
-            <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-          </div>
+          <p class="hero-chip glass">24 animation styles / runs in your browser</p>
+          <h1>Make your cover <em class="gradient-text">move.</em></h1>
+          <p class="lead">Search for an album or drop in your own cover. Pick a style, export a clip. Everything stays in your browser.</p>
+          ${command("Upload")}
           <p id="landing-error" class="inline-error" role="alert"></p>
-          <div class="hero-links">
-            ${Button({ id: "sample", label: "Try a sample cover", variant: "ghost" })}
-          </div>
-          <div class="landing-cover-search" id="cover-search"></div>
+          ${Button({ id: "sample", label: "or try the sample cover", variant: "ghost" })}
+          <p class="hero-privacy">${icon("lock")} Images never leave your browser</p>
         </div>
         ${sceneControls}
       </section>
-      <section id="effects" class="section">
-        <div class="section-head"><h2>${content.effects.title}</h2><p>${content.effects.description}</p></div>
-        ${effectFilter()}
-        <div class="effect-grid">${cards()}</div>
+      <div id="showcase"></div>
+      <section class="section export-strip" aria-label="Export formats">
+        <div class="format-grid">${formats.map(([name, copy]) => `<article class="glass glass-2"><h3>${name}</h3><p>${copy}</p></article>`).join("")}</div>
+        <p>Use PNG frames for lossless transparency.</p>
       </section>
-      <div class="why-wrap">
-        <section class="section" aria-labelledby="how-title">
-          <h2 id="how-title">${content.how.title}</h2>
-          <ol class="why-grid">${content.how.steps
-            .map(
-              (step) =>
-                `<li class="why-card">${icon(step.icon)}<h3>${step.title}</h3><p>${step.body}</p></li>`,
-            )
-            .join("")}</ol>
-        </section>
-      </div>
-      <section id="faq" class="section faq">
-        <h2 class="faq-heading">${content.faq.title}</h2>
-        ${content.faq.items
-          .map(
-            ([question, answer]) =>
-              `<details><summary>${question}</summary><p>${answer}</p></details>`,
-          )
-          .join("")}
+      <section class="section closing-section">
+        <div class="closing glass glass-2"><h2>Your cover, moving in under a minute.</h2>${command("Upload")}</div>
       </section>
     </main>
-    <footer class="footer">
-      ${wordmark}<p>${coverCopy.privacy}</p>
-      <a class="muted" href="https://github.com/rishicodesforfun/album-cover-animation" target="_blank" rel="noopener">GitHub</a>
-    </footer>`;
+    <footer class="footer">${wordmark}<div><p>${coverCopy.privacy}</p><p>${coverCopy.rights}</p></div>
+      <a href="https://github.com/rishicodesforfun/album-cover-animation" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+    <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="drop-overlay glass glass-3" hidden><strong>Drop to animate</strong></div>`;
 
   const q = (selector) => root.querySelector(selector);
-  mountThemeToggle(q(".theme-toggle"));
-  const stopSearch = mountCoverSearch(q("#cover-search"), onImage);
-  mountEffectFilter(q(".effect-filter"), q(".effect-grid"));
-  const sample = sampleCover();
-  const stopScene = mountSceneControls(q(".hero"));
-  const error = q("#landing-error");
-  const input = q("#upload");
-  const upload = q(".upload-area");
-  const button = q("#dropzone");
-  let mounted = true;
+  const input = q("#upload"),
+    overlay = q(".drop-overlay"),
+    error = q("#landing-error");
+  let mounted = true,
+    enters = 0;
   function fail(problem) {
     error.textContent = problem.message;
-    button.setAttribute("aria-invalid", "true");
     toast(problem.message);
   }
-  const stopThumbs = thumbnails(root, sample, fail);
-  async function open(file) {
+  async function upload(file) {
     if (!file) return;
     error.textContent = "";
-    button.removeAttribute("aria-invalid");
     try {
       const image = await loadImage(file);
-      if (mounted) onImage(image);
+      if (mounted) open(image);
     } catch (problem) {
       if (mounted) fail(problem);
     }
   }
   input.onchange = () => {
-    open(input.files[0]);
+    upload(input.files[0]);
     input.value = "";
   };
-  button.onclick = () => input.click();
-  upload.ondragover = (event) => {
+  const choose = () => input.click();
+  q("#nav-upload").onclick = choose;
+  q("#sample").onclick = () => open(generatedCover("rings"));
+  const stops = [...root.querySelectorAll(".command-bar")].map((bar) => {
+    bar.querySelector(".primary").onclick = choose;
+    return mountAlbumSearch(bar.querySelector(".command-search"), {
+      select: (image) => open(image),
+      upload: choose,
+      rotate: bar.closest(".hero") !== null,
+    });
+  });
+  const stopScene = mountSceneControls(q(".hero"));
+  const stopReel = mountShowcase(q("#showcase"), open);
+  const stopGallery = mountGallery(q("#browse-effects"), open, fail);
+  const fileDrag = (event) => event.dataTransfer?.types.includes("Files");
+  function enter(event) {
+    if (!fileDrag(event)) return;
     event.preventDefault();
-    upload.classList.add("dragover");
-  };
-  upload.ondragleave = () => upload.classList.remove("dragover");
-  upload.ondrop = (event) => {
+    enters++;
+    overlay.hidden = false;
+  }
+  function leave(event) {
+    if (!fileDrag(event)) return;
+    enters = Math.max(0, enters - 1);
+    overlay.hidden = enters > 0 ? false : true;
+  }
+  function drag(event) {
+    if (fileDrag(event)) event.preventDefault();
+  }
+  function drop(event) {
+    if (!fileDrag(event)) return;
     event.preventDefault();
-    upload.classList.remove("dragover");
-    open(event.dataTransfer.files[0]);
-  };
-  q("#sample").onclick = () => onImage(sample);
-  root
-    .querySelectorAll("[data-effect]")
-    .forEach(
-      (button) =>
-        (button.onclick = () => onImage(sample, button.dataset.effect)),
-    );
-  const observer = new IntersectionObserver(
+    enters = 0;
+    overlay.hidden = true;
+    upload(event.dataTransfer.files[0]);
+  }
+  const listeners = [
+    ["dragenter", enter],
+    ["dragleave", leave],
+    ["dragover", drag],
+    ["drop", drop],
+  ];
+  for (const [name, listener] of listeners)
+    window.addEventListener(name, listener);
+  const header = q(".site-header");
+  function nav() {
+    header.classList.toggle("scrolled", scrollY >= 40);
+  }
+  window.addEventListener("scroll", nav, { passive: true });
+  nav();
+  const reveal = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        target.classList.add("revealed");
-        observer.unobserve(target);
-      }
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          entry.target.classList.add("revealed");
+          reveal.unobserve(entry.target);
+        }
     },
-    { threshold: 0.1 },
+    { threshold: 0.08 },
   );
-  root
-    .querySelectorAll(
-      ".section-head, .effect-card, .why-card, .faq-heading, .faq details",
-    )
-    .forEach((entry) => observer.observe(entry));
-
+  root.querySelectorAll(".format-grid article, .closing").forEach((item, i) => {
+    item.style.setProperty("--reveal-delay", `${(i % 3) * 70}ms`);
+    reveal.observe(item);
+  });
   return () => {
     mounted = false;
-    stopSearch();
+    stops.forEach((stop) => stop());
     stopScene();
-    stopThumbs();
-    observer.disconnect();
+    stopReel();
+    stopGallery();
+    reveal.disconnect();
+    window.removeEventListener("scroll", nav);
+    for (const [name, listener] of listeners)
+      window.removeEventListener(name, listener);
   };
 }

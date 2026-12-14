@@ -3,24 +3,34 @@ import "./ui/styles/app.css";
 import "./ui/styles/mobile.css";
 import "./ui/styles/scene.css";
 import "./ui/styles/panels.css";
+import "./ui/styles/glass.css";
+import "./ui/styles/product.css";
+import "./ui/styles/reel.css";
+import "./ui/styles/album.css";
+import "./ui/styles/studio.css";
 import { landing } from "./ui/landing.js";
-import { editor } from "./ui/editor.js";
 import { toast } from "./ui/components.js";
-import { initializeTheme } from "./ui/theme.js";
-initializeTheme();
+import { initializeGlass } from "./ui/glass.js";
+initializeGlass();
 const root = document.querySelector("#app");
 let cleanup;
+let opening = 0;
 function home() {
+  opening++;
   cleanup?.();
   cleanup = landing(root, open);
   window.scrollTo(0, 0);
 }
-function open(image, effect) {
-  cleanup?.();
+async function open(image, effect, preset) {
+  const request = ++opening;
   try {
-    cleanup = editor(root, image, effect, home);
+    const { editor } = await import("./ui/editor.js");
+    if (request !== opening) return;
+    cleanup?.();
+    cleanup = editor(root, image, effect, home, preset);
     window.scrollTo(0, 0);
   } catch (e) {
+    if (request !== opening) return;
     home();
     const error = root.querySelector("#landing-error");
     if (error) error.textContent = e.message;

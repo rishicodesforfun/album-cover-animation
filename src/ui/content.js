@@ -1,59 +1,3 @@
-export const content = {
-  hero: {
-    title: "Turn a photo into a moving background",
-    lead: "Animate a photo for a website, background, or cover. Your image stays in your browser.",
-  },
-  effects: {
-    title: "Explore the effects",
-    description: "Pick an effect to try it on the sample image.",
-  },
-  how: {
-    title: "How it works",
-    steps: [
-      {
-        icon: "upload",
-        title: "Choose a photo",
-        body: "Open an image, search for a cover, or start with the sample.",
-      },
-      {
-        icon: "spark",
-        title: "Add motion",
-        body: "Pick an effect and adjust it. Use layers to animate specific areas.",
-      },
-      {
-        icon: "download",
-        title: "Export a loop",
-        body: "Save a WebM clip, a GIF, or a sequence of PNG frames.",
-      },
-    ],
-  },
-  faq: {
-    title: "Frequently asked questions",
-    items: [
-      [
-        "Does my image get uploaded?",
-        "No. Image decoding, animation, masking, and export all happen on your device. Your images are never uploaded. Searching for a cover sends search text to Apple and, if needed, MusicBrainz. The selection model downloads from Hugging Face on demand.",
-      ],
-      [
-        "What images can I use?",
-        "PNG, JPG, and WEBP files up to 30 MB. Images are resized to a maximum edge of 1080 pixels locally. Only use images you own or have permission to use.",
-      ],
-      [
-        "What can I export?",
-        "WebM video, an animated GIF, or a ZIP of PNG frames. WebM depends on your browser’s recording codecs; GIF and PNG are available as alternatives. GIFs export at 480 pixels to keep file sizes manageable.",
-      ],
-      [
-        "Can I animate only part of my cover?",
-        "Yes. Under Overlays, paint a region or draw a rectangle or ellipse. Feather softens the edges; invert switches the affected region. Your mask is included in the export.",
-      ],
-      [
-        "Will this work on my phone?",
-        "Yes, in a browser with WebGL2. Larger exports take more time and memory on mobile. Keep the tab in the foreground while recording WebM, or use frame-by-frame GIF or PNG export.",
-      ],
-    ],
-  },
-};
-
 export const coverCopy = {
   label: "Find a cover by song name",
   placeholder: "song or album name, artist optional",
@@ -66,7 +10,7 @@ export const coverCopy = {
   rights:
     "Artwork belongs to its rights holders. Use it only where you have the right to.",
   privacy:
-    "Your images are never uploaded. Cover search sends search text to Apple's iTunes Search API and, if needed, MusicBrainz. The selection model downloads once from Hugging Face, subject to browser caching.",
+    "Your images are never uploaded. Searching sends your search text to Apple?s iTunes Search API and, when needed, MusicBrainz. Cover images load from Apple?s and the Cover Art Archive?s servers, and the selection model downloads once from Hugging Face.",
   change: "Change image",
   upload: "Upload an image",
   close: "Close",

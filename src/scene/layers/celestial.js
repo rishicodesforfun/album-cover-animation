@@ -7,9 +7,7 @@ const stars = Float32Array.from({ length: 90 * 4 }, random);
 export function celestial(scene, phase) {
   const { cols, rows, mood } = scene;
   const night = mood.night;
-  const starLight = scene.paper
-    ? 0
-    : Math.max(night, scene.weights[3] * 0.58) * (1 - mood.storm);
+  const starLight = Math.max(night, scene.weights[3] * 0.58) * (1 - mood.storm);
   if (starLight > 0.02) {
     for (let i = 0; i < stars.length; i += 4) {
       const n = 1 + Math.floor(stars[i + 3] * 3);

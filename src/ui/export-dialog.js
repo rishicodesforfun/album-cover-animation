@@ -27,6 +27,7 @@ export function exportDialog({
       ],
     )}<div id="tab-content" role="tabpanel" aria-labelledby="option-webm"><div class="export-fields">${Slider({ key: "duration", label: "Duration (seconds)", min: 3, max: 8, step: 0.5, default: 5 }, options.duration, "export")}${Select("Frames per second", "fps", [24, 30, 60], options.fps, "export")}<div class="export-wide">${Select("Aspect ratio", "aspect", ["1:1", "9:16", "16:9", "original"], options.aspect, "export")}${Toggle("Transparent background", "transparent", false, "export")}</div></div><p id="format-note" class="keyboard-note"></p><p id="export-error" class="inline-error" role="alert"></p><button id="start-export" class="primary export-start">Export clip</button><div class="export-progress" hidden><progress value="0" max="1" aria-label="Export progress"></progress><p class="export-status" role="status"></p><button id="cancel-export" class="quiet">Cancel export</button></div><a id="download" class="download-button" hidden>Download</a></div>`,
   );
+  dialog.classList.add("glass", "glass-3");
   dialog.showModal();
   const q = (s) => dialog.querySelector(s);
   function close() {

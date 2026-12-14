@@ -1,0 +1,89 @@
+import { test, expect } from "@playwright/test";
+import fs from "node:fs/promises";
+import { albumRoutes } from "./fixtures/albums.js";
+
+const widths = [
+  [1440, 900],
+  [768, 1024],
+  [390, 844],
+];
+const folder = `artifacts/${process.env.TEST_BROWSER || "chrome"}/phanim`;
+
+for (const [width, height] of widths) {
+  test(`phanim at ${width}×${height}`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    await albumRoutes(page);
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./?test=1");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Make your cover move.",
+    );
+    await expect(
+      page.locator("#effects, #how, #faq, .effect-bento"),
+    ).toHaveCount(0);
+    const shoot = async (name, locator) => {
+      if (width === 768) return;
+      await fs.mkdir(folder, { recursive: true });
+      if (locator) await locator.scrollIntoViewIfNeeded();
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+      );
+      await page.screenshot({ path: `${folder}/${name}-${width}.png` });
+    };
+    await shoot("landing");
+    await shoot("reel", page.locator(".reel-frame"));
+    await page.getByRole("button", { name: "Browse effects" }).click();
+    await expect(
+      page
+        .getByRole("dialog", { name: "Browse effects" })
+        .locator("[data-effect]"),
+    ).toHaveCount(24);
+    await shoot("effects-modal");
+    await page.getByRole("button", { name: "Close effects" }).click();
+    await shoot("closing", page.locator(".closing"));
+    const input = page.locator(".hero").getByRole("combobox");
+    await input.scrollIntoViewIfNeeded();
+    await input.fill("Evening");
+    const row = page.getByRole("option").first();
+    await expect(row).toBeVisible();
+    await shoot("search");
+    await row.click();
+    const picker = page.getByRole("dialog", { name: "Choose artwork" });
+    await expect(picker).toBeVisible();
+    await shoot("artwork-picker");
+    await page.getByRole("button", { name: "Close artwork picker" }).click();
+    if (width === 1440) {
+      for (const [season, index] of [
+        "spring",
+        "summer",
+        "autumn",
+        "winter",
+      ].map((label, i) => [label, i])) {
+        await page.evaluate((value) => {
+          window.scrollTo({ top: 0, behavior: "instant" });
+          window.__phanimScene.setSeason(value);
+          window.__phanimScene.setMood(0);
+        }, index);
+        await shoot(season);
+      }
+    }
+    await page.getByRole("button", { name: "or try the sample cover" }).click();
+    await expect(page.locator("#preview")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await shoot("editor");
+    expect(errors).toEqual([]);
+  });
+}

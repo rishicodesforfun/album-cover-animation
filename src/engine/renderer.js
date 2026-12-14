@@ -243,8 +243,7 @@ export class Renderer {
         ? 0
         : (phase * cycles + oscillation * (style.speed - cycles)) % 1;
     const root = document.documentElement;
-    if (!this.palette || this.theme !== root.dataset.theme) {
-      this.theme = root.dataset.theme;
+    if (!this.palette) {
       const css = getComputedStyle(root);
       const read = (key) => css.getPropertyValue(key).match(/[a-f\d]{2}/gi);
       this.palette = {

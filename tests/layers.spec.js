@@ -7,6 +7,12 @@ const artifact = (name) =>
   `artifacts/${process.env.TEST_BROWSER || "chrome"}-${name}.png`;
 
 async function covers(page) {
+  await page.route("https://musicbrainz.org/ws/2/**", (route) =>
+    route.fulfill({
+      json: { "release-groups": [] },
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  );
   await page.route("https://itunes.apple.com/search?**", (route) =>
     route.fulfill({
       json: {
@@ -44,23 +50,23 @@ for (const [width, height] of [
     await covers(page);
     await page.goto("./");
     await fs.mkdir("artifacts", { recursive: true });
-    const search = page.getByRole("searchbox", {
-      name: "Find a cover by song name",
+    const search = page.locator(".hero").getByRole("combobox", {
+      name: "Search for an album",
     });
     await expect(search).toBeVisible();
     await page.screenshot({ path: artifact(`search-${width}`) });
     await search.fill("Midnight Drift Sample Artist");
     await expect(
-      page.getByRole("button", { name: /Midnight Drift/ }),
+      page.getByRole("option", { name: /Night Studies/ }),
     ).toHaveCount(1);
     await page
-      .getByRole("button", { name: /Midnight Drift/ })
+      .getByRole("option", { name: /Night Studies/ })
       .scrollIntoViewIfNeeded();
     await page.screenshot({ path: artifact(`results-${width}`) });
-    await page.getByRole("button", { name: /Midnight Drift/ }).click();
+    await page.getByRole("option", { name: /Night Studies/ }).click();
     await expect(page.locator("#preview")).toBeVisible();
     await page.locator(".editor-header .wordmark").click();
-    await page.getByRole("button", { name: "Try a sample cover" }).click();
+    await page.getByRole("button", { name: "or try the sample cover" }).click();
     for (let i = 0; i < 3; i++) {
       await page.locator("#tab-overlays").click();
       await page.getByRole("button", { name: "Focus mask canvas" }).click();
@@ -80,7 +86,7 @@ for (const [width, height] of [
     await expect(page.locator(".layer-item").nth(2)).toContainText("Element 3");
     if (width < 900) await page.locator("#tab-layers").scrollIntoViewIfNeeded();
     await page.screenshot({ path: artifact(`elements-${width}`) });
-    await page.getByRole("tab", { name: "EFFECT", exact: true }).click();
+    await page.locator("#tab-effect").click();
     await page.locator(".preview-stage").scrollIntoViewIfNeeded();
     await page.screenshot({ path: artifact(`three-layers-${width}`) });
     await page.getByRole("button", { name: "Export", exact: true }).click();
@@ -221,7 +227,7 @@ test("layer presets restore masks and can retain styles without regions", async 
   page,
 }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Try a sample cover" }).click();
+  await page.getByRole("button", { name: "or try the sample cover" }).click();
   await page.locator("#tab-overlays").click();
   await page.getByRole("button", { name: "Focus mask canvas" }).click();
   await page.keyboard.press("Enter");
@@ -270,13 +276,14 @@ test("blocked artwork offers a download link", async ({ page }) => {
   );
   await page.goto("./");
   await page
-    .getByRole("searchbox", { name: "Find a cover by song name" })
+    .locator(".hero")
+    .getByRole("combobox", { name: "Search for an album" })
     .fill("Midnight Drift");
-  await page.getByRole("button", { name: /Midnight Drift/ }).click();
-  await expect(page.locator("#cover-search [role=status]")).toContainText(
+  await page.getByRole("option", { name: /Night Studies/ }).click();
+  await expect(page.locator(".hero .album-status")).toContainText(
     "Download it and drop it in",
   );
   await expect(
-    page.getByRole("link", { name: "Open artwork to download" }),
+    page.getByRole("link", { name: "Download it and drop it in" }),
   ).toHaveAttribute("href", /600x600bb/);
 });

@@ -15,8 +15,10 @@ const lookup = new Uint8Array(128);
 for (let i = 0; i < glyphs.length; i++) lookup[glyphs.charCodeAt(i)] = i;
 
 export class SceneRenderer {
-  constructor(canvas, transition) {
+  constructor(canvas, transition, bloom) {
     this.canvas = canvas;
+    this.bloom = bloom;
+    this.bloomCtx = bloom?.getContext("2d");
     this.ctx = canvas.getContext("2d");
     this.atlas = document.createElement("canvas");
     this.atlasCtx = this.atlas.getContext("2d");
@@ -41,9 +43,10 @@ export class SceneRenderer {
     if (low)
       cols = Math.max(Math.min(cols, grid.minCols), Math.floor(cols * 0.75));
     const ratio = Math.min(devicePixelRatio || 1, grid.dpr);
-    const tw = Math.max(1, Math.round(width * ratio / cols)),
-      th = Math.max(1, Math.round(height * ratio / rows));
-    const w = tw * cols, h = th * rows;
+    const tw = Math.max(1, Math.round((width * ratio) / cols)),
+      th = Math.max(1, Math.round((height * ratio) / rows));
+    const w = tw * cols,
+      h = th * rows;
     if (
       this.cols === cols &&
       this.rows === rows &&
@@ -54,6 +57,10 @@ export class SceneRenderer {
     this.low = low;
     this.canvas.width = w;
     this.canvas.height = h;
+    if (this.bloom) {
+      this.bloom.width = Math.max(1, Math.floor(w / 4));
+      this.bloom.height = Math.max(1, Math.floor(h / 4));
+    }
     this.cols = cols;
     this.rows = rows;
     this.tw = tw;
@@ -74,8 +81,7 @@ export class SceneRenderer {
     this.sunX = cols * 0.75;
     return true;
   }
-  paintAtlas(paper) {
-    this.paper = paper;
+  paintAtlas() {
     this.previous.fill(0xffff);
     const { atlasCtx: ctx, tw, th } = this;
     if (!this.atlasMask) {
@@ -90,7 +96,7 @@ export class SceneRenderer {
       this.atlasMask = ctx.createPattern(mask, "repeat-y");
     }
     for (let shade = 0; shade < paletteLength; shade++) {
-      ctx.fillStyle = atlasColor(this.palette, shade, paper);
+      ctx.fillStyle = atlasColor(this.palette, shade);
       ctx.fillRect(0, shade * th, this.atlas.width, th);
     }
     ctx.globalCompositeOperation = "destination-in";
@@ -148,8 +154,7 @@ export class SceneRenderer {
     mist(this, phase);
     const flash =
       motion && phase > 0.817 && phase < 0.827 ? this.mood.storm * 0.35 : 0;
-    const base = opacity[this.paper ? "paper" : "ink"];
-    const canvasOpacity = base * (1 - scroll * 0.8);
+    const canvasOpacity = 1 - scroll * 0.8;
     if (this.lastOpacity !== canvasOpacity) {
       canvas.style.opacity = canvasOpacity;
       canvas.style.translate = `0 ${scroll * 15}%`;
@@ -161,17 +166,20 @@ export class SceneRenderer {
     }
     let previousAlpha = -1;
     for (let y = 0; y < rows; y++) {
+      previousAlpha = -1;
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x,
           glyph = this.cells[i];
-        const shade = this.colors[i], a = this.alphas[i];
+        const shade = this.colors[i],
+          a = this.alphas[i];
         const key = glyph ? glyph | (shade << 5) | (a << 10) : 0;
         if (this.previous[i] === key) continue;
         if (this.previous[i]) ctx.clearRect(x * tw, y * th, tw, th);
         this.previous[i] = key;
         if (!glyph) continue;
         if (a !== previousAlpha) {
-          ctx.globalAlpha = a / 15;
+          ctx.globalAlpha =
+            (a / 15) * (y < rows * 0.6 ? opacity.sky : opacity.ground);
           previousAlpha = a;
         }
         ctx.drawImage(
@@ -186,6 +194,11 @@ export class SceneRenderer {
           th,
         );
       }
+    }
+    if (this.bloom && !document.documentElement.classList.contains("lite")) {
+      const { width, height } = this.bloom;
+      this.bloomCtx.clearRect(0, 0, width, height);
+      this.bloomCtx.drawImage(canvas, 0, 0, width, height);
     }
   }
 }

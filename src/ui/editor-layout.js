@@ -1,7 +1,7 @@
-import { wordmark, cards } from "./landing.js";
+import { wordmark } from "./landing.js";
+import { cards } from "./effect-gallery.js";
 import { effectFilter } from "./effect-filter.js";
 import { layerCopy } from "./content.js";
-import { themeToggle } from "./theme.js";
 import { Button } from "./components/button.js";
 import { editorHint } from "./components/hint.js";
 import { Collapsible } from "./components/collapsible.js";
@@ -17,13 +17,12 @@ export const groups = [
 export function editorLayout() {
   return `
     <main class="editor">
-      <header class="editor-header">
+      <header class="editor-header glass">
         ${wordmark}
         <div class="editor-actions">
           ${Button({ id: "change-image", label: "Change image", variant: "ghost" })}
           ${Button({ id: "undo", label: "Undo", glyph: "undo", iconOnly: true, title: "Undo (Ctrl+Z)" })}
           ${Button({ id: "redo", label: "Redo", glyph: "redo", iconOnly: true, title: "Redo (Ctrl+Shift+Z)" })}
-          ${themeToggle}
           ${Button({ id: "export", label: "Export", glyph: "download", variant: "primary" })}
         </div>
         <input id="change-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -49,9 +48,10 @@ export function editorLayout() {
           <label class="loop-control">Playback <select id="loop" aria-label="Loop mode"><option value="loop">Loop</option><option value="ping-pong">Ping-pong</option><option value="once">Once</option></select></label>
           <p id="editor-error" class="inline-error" role="alert"></p>
         </section>
-        <aside id="settings-panel" class="control-panel" aria-label="Editor settings">
+        <aside id="settings-panel" class="control-panel glass glass-2" aria-label="Editor settings">
           ${groups.map(([id, label]) => Collapsible(label, "", { id, open: id === "effect" })).join("")}
         </aside>
       </div>
+      <div id="mobile-export"></div>
     </main>`;
 }

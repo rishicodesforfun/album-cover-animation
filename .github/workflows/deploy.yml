@@ -1,4 +1,4 @@
-name: Deploy Anim Album
+name: Deploy phanim
 on:
   push:
     branches: [main]

@@ -2,7 +2,7 @@
 
 A browser-only photo animator for website backgrounds and covers. Upload PNG, JPG, or WEBP art, pick from 24 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
 
-Your images are never uploaded. Cover search sends search text to [Apple's iTunes Search API](https://performance-partners.apple.com/search-api) and to MusicBrainz when Apple has no matches or is unreachable. Artwork comes from those providers and the Cover Art Archive. Selecting an element downloads the [SlimSAM model](https://huggingface.co/Xenova/slimsam-77-uniform) from Hugging Face on demand. The model uses the browser's cache and inference runs locally. Artwork belongs to its rights holders. Use it only where you have the right to.
+Your images are never uploaded. Searching sends your search text to Apple's iTunes Search API and, when needed, MusicBrainz. Cover images load from Apple's and the Cover Art Archive's servers. The selection model downloads from Hugging Face when you first use selection, subject to browser caching. Artwork belongs to its rights holders. Use it only where you have permission.
 
 ## Run
 
@@ -97,21 +97,23 @@ No UI changes are needed. Parameters become numeric shader uniforms. Select para
 
 ## Tweak the scene
 
-Signal Hill lives in `src/scene/`. The grid, frame budget, loop length, particle counts, and motion timings are in `config.js`. Shape and motion live in individual modules under `layers/`. The seasonal color stops are in `src/ui/styles/tokens.css` and the per-mood modifiers are in `moods.js`. In development, the browser console reports a rolling render cost when the scene is visible. The scene switches to fewer columns and particles when it exceeds the frame budget.
+Signal Hill lives in `src/scene/`. The grid, frame budget, loop length, particle counts, and motion timings are in `config.js`. Shape and motion live in individual modules under `layers/`. The seasonal color stops are in `src/ui/styles/tokens.css` and the per-mood modifiers are in `moods.js`. In development, the browser console reports a rolling render cost when the scene is visible. The scene runs at up to 24 fps. If rendering exceeds its budget, it simplifies glass before reducing the grid and particle count.
 
-## Theming
+## Design system
 
-Ink and Paper follow the system preference until you choose a theme using the header toggle. Set the accent in the corresponding block in `src/ui/styles/tokens.css`. Update the hover, text, soft, and focus variants as needed and run `node scripts/contrast-check.mjs`.
+The fixed dark palette is in `src/ui/styles/tokens.css`. Adjust `--fill-start` and `--fill-end` together to change the primary action gradient, then run `node scripts/contrast-check.mjs`. The check measures white text at 101 points on the gradient and the UI text colors on their surfaces. Glass effects use shared tiers from `glass.css`. Over the scene, frost uses the translucent fill and the scene bloom.
 
-To add a theme, copy a theme block, change its `data-theme` name and colors, then add the name to the choices in `src/ui/theme.js` and the contrast check.
+## Add a reel set
 
-## Cover search
+Add a set to `src/showcase/sets.js` with a generated cover key and four clips. Each clip supplies a title, caption, effect ID, parameter overrides, layers, and a four-second duration. A layer can target the known title box or main shape. `covers.js` draws the art and masks from that geometry. The reel and editor use the same renderer.
 
-Find a cover on the landing page or in **Change image**. The app debounces requests by 400 ms, runs both Apple entity searches, deduplicates artwork, ranks matches, and shows up to 20 results. The rolling per-tab limit allows 20 Apple requests per minute. The selected image is fetched with CORS and resized using the same loader as a local upload. Chrome loaded 1000px artwork from Apple's CDN during the live probe. A 404 retries at 600px. Providers can reject image access on individual results. In that case use **Open artwork to download**, then drop in your local copy. The app does not keep cover results or thumbnails in persistent storage.
+## Album search
+
+Album search waits for three characters and debounces typing by 300 ms. `src/search/` contains the Apple and MusicBrainz clients, local album ranking, edition grouping, an in-memory query cache, and the per-tab limiter. A visitor can use Enter when typeahead has reached its allowance. Choosing an album loads artwork variants and opens the picker when more than one is available. Apple editions use the visitor?s storefront and, where different, a single extra US query. Archive metadata loads on demand, and archive variants must pass a CORS thumbnail check. The app checks the full image before enabling animation. A failed image can be downloaded directly and opened from the device.
 
 ## Element layers
 
-Choose **Elements ? Select element**, add positive and negative points, and confirm the dashed selection. Right-click, Alt-click, or the **Negative point** toggle adds a negative point. With the preview focused, arrows move the crosshair and Enter adds a point. SlimSAM runs in a worker, tries WebGPU then WASM, and reuses one image embedding for repeated selections. If the model can't run, paint or draw in **Mask** and choose **Add mask as layer**. This also works to assign a fresh region to a selected style retained from a different image.
+Choose **Layers ? Select element**, add positive and negative points, and confirm the dashed selection. Right-click, Alt-click, or the **Negative point** toggle adds a negative point. With the preview focused, arrows move the crosshair and Enter adds a point. SlimSAM runs in a worker, tries WebGPU then WASM, and reuses one image embedding for repeated selections. If the model can't run, paint or draw in **Overlays** and choose **Add mask as layer**. This also works to assign a fresh region to a selected style retained from a different image.
 
 Whole image stays at the bottom of the stack. The editor supports eight layers total, and it lowers preview resolution to 640px with three or more element layers. Export still uses the selected format's full configured resolution. Effects and parameters apply to the selected layer. Drag the layer rows or use their arrow buttons to reorder. Suggested styles use names such as Face, Title, and Background as hints. Layer edits can be undone and redone.
 
@@ -133,7 +135,7 @@ The background plate uses an approximately 8px dilation and a downsampled neares
 - Zoom pulse uses luminance as a lightweight parallax depth approximation. No depth/segmentation model is downloaded. Sample artwork is generated from gradients, geometry, and text.
 - The landing hero draws Signal Hill from a glyph atlas and seeded terrain. It pauses offscreen and when the tab is hidden.
 - Reduced motion uses a still scene and static thumbnails, disables entrance and scroll animations, and initially pauses the editor. Users can explicitly start playback or export animation.
-- The desktop headline uses the requested corrected two-line layout. Mobile follows the three-line reference. Below 900px the preview, horizontal effects, and tabbed control sheet stack with Export fixed at the bottom.
+- The editor stacks the preview, effects strip, and glass controls on screens below 900px. Export stays at the bottom of the screen.
 - Local font files come from Fontsource. All visible palette colors are defined in `src/ui/styles/tokens.css`; shader mask black/white values are data, not UI colors.
 
 ## Verification
@@ -153,6 +155,9 @@ Tests cover all 24 shaders, cover search, element layers, mask preview/export pi
 ```text
 src/engine/       Renderer, shared shaders, image loading, mask API
 src/effects/      One module per effect, plus registry
+src/scene/        Signal Hill glyph renderer and palettes
+src/showcase/     Generated covers, masks, and reel presets
+src/search/       Album and artwork provider clients
 src/export/       WebM, GIF and PNG sequence export
 src/ui/           Landing/editor, controls, presets, history, masking, copy
 src/ui/styles/    Tokens, app styles and mobile styles

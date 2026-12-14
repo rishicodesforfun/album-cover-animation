@@ -1,46 +1,52 @@
 import { mountScene } from "../scene/index.js";
-import { seasons } from "../scene/palettes.js";
-import { moods, moodButtons } from "../scene/moods.js";
-import { Segmented } from "./components/segmented.js";
+import { Button } from "./components/button.js";
+import { icon } from "./icons.js";
 
 export const sceneMarkup =
-  '<canvas id="signal-hill" aria-hidden="true"></canvas>';
-export const sceneControls = `
-  <div class="scene-controls">
-    ${Segmented("Season", "season", seasons)}
-    ${Segmented("Mood", "mood", moodButtons)}
-    <div class="scene-status">
-      <span class="scene-caption" aria-live="off"></span>
-      <button class="scene-auto" type="button" aria-pressed="true">Auto</button>
-    </div>
-  </div>`;
+  '<div class="scene-backdrop"><canvas class="scene-bloom" aria-hidden="true"></canvas><canvas id="signal-hill" aria-hidden="true"></canvas></div>';
+export const sceneControls = Button({
+  id: "pause-scene",
+  label: "Pause background",
+  glyph: "pause",
+  iconOnly: true,
+  variant: "ghost",
+});
 
 export function mountSceneControls(hero) {
-  const panel = hero.querySelector(".scene-controls");
-  const seasonButtons = [...panel.querySelectorAll("[data-season]")];
-  const moodButtons = [...panel.querySelectorAll("[data-mood]")];
-  const auto = panel.querySelector(".scene-auto");
-  const caption = panel.querySelector(".scene-caption");
+  const button = hero.querySelector("#pause-scene");
   const scene = mountScene(hero.querySelector("#signal-hill"), {
     hero,
-    onChange(state) {
-      seasonButtons.forEach((button, i) =>
-        button.setAttribute("aria-pressed", String(i === state.season)),
-      );
-      moodButtons.forEach((button, i) =>
-        button.setAttribute("aria-pressed", String(i === state.mood)),
-      );
-      auto.setAttribute("aria-pressed", String(state.auto));
-      hero.dataset.season = seasons[state.season].toLowerCase();
-      hero.dataset.mood = moods[state.mood].toLowerCase().replace(" ", "-");
-      caption.textContent = `${seasons[state.season]} / ${moods[state.mood]}`;
-    },
+    bloom: hero.querySelector(".scene-bloom"),
   });
-  seasonButtons.forEach(
-    (button, i) => (button.onclick = () => scene.setSeason(i)),
-  );
-  moodButtons.forEach((button, i) => (button.onclick = () => scene.setMood(i)));
-  auto.onclick = () =>
-    scene.setAuto(auto.getAttribute("aria-pressed") === "false");
-  return scene.destroy;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = false;
+  button.classList.add("glass");
+  function sync() {
+    button.hidden = reduced.matches;
+    const label = paused ? "Play background" : "Pause background";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.innerHTML = icon(paused ? "play" : "pause");
+  }
+  button.onclick = () => {
+    paused = !paused;
+    scene.setPaused(paused);
+    sync();
+  };
+  sync();
+  reduced.addEventListener("change", sync);
+  const testMode =
+    import.meta.env.DEV ||
+    new URLSearchParams(location.search).get("test") === "1";
+  if (testMode)
+    window.__phanimScene = {
+      setSeason: scene.setSeason,
+      setMood: scene.setMood,
+      setAuto: scene.setAuto,
+    };
+  return () => {
+    scene.destroy();
+    if (testMode) delete window.__phanimScene;
+    reduced.removeEventListener("change", sync);
+  };
 }

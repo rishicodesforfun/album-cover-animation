@@ -1,8 +1,8 @@
 // Timing, spacing, and quality limits for the ASCII scene.
 export const LOOP = 12;
 export const grid = {
-  desktop: [8, 14],
-  mobile: [10, 17],
+  desktop: [9, 16],
+  mobile: [11, 19],
   breakpoint: 640,
   maxCells: 9000,
   minCols: 50,
@@ -10,7 +10,7 @@ export const grid = {
   dpr: 1.5,
 };
 export const quality = {
-  fps: 30,
+  fps: 24,
   atlasHz: 10,
   slowFrame: 22,
   sampleMs: 2000,
@@ -43,5 +43,5 @@ export const color = {
 };
 export const particleCounts = [70, 40, 60, 140, 200];
 export const treeLeaves = [0.55, 1, 0.6, 0];
-export const opacity = { ink: 0.55, paper: 0.35 };
+export const opacity = { sky: 0.9, ground: 0.6 };
 export const tau = Math.PI * 2;

@@ -1,4 +1,4 @@
-name: Check Anim Album
+name: Check phanim
 on:
   pull_request:
   push:

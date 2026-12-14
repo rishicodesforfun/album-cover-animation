@@ -9,8 +9,13 @@ export function mountPlayback(root, duration, draw, onError) {
   const readout = root.querySelector("#time-readout");
   const loop = root.querySelector("#loop");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let playing = !reduced.matches, time = 0, direction = 1, last = 0, frame = 0;
-  let dirty = true, revision = -1, theme;
+  let playing = !reduced.matches,
+    time = 0,
+    direction = 1,
+    last = 0,
+    frame = 0;
+  let dirty = true,
+    revision = -1;
   function setPlaying(next) {
     playing = next;
     const label = next ? "Pause animation" : "Play animation";
@@ -27,7 +32,7 @@ export function mountPlayback(root, duration, draw, onError) {
     setPlaying(!playing);
   }
   function tick(now) {
-    const delta = last ? Math.min((now - last) / 1000, .1) : 0;
+    const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     if (!document.hidden && !isExporting()) {
       const end = duration();
@@ -48,8 +53,7 @@ export function mountPlayback(root, duration, draw, onError) {
         dirty = true;
       }
       const nextRevision = getMask().revision;
-      const nextTheme = document.documentElement.dataset.theme;
-      if (dirty || revision !== nextRevision || theme !== nextTheme) {
+      if (dirty || revision !== nextRevision) {
         try {
           draw(time);
         } catch (error) {
@@ -59,7 +63,6 @@ export function mountPlayback(root, duration, draw, onError) {
         }
         dirty = false;
         revision = nextRevision;
-        theme = nextTheme;
         scrubber.value = time;
         refreshSlider(scrubber);
         readout.textContent = `${time.toFixed(2)} / ${end.toFixed(1)}s`;
@@ -72,7 +75,9 @@ export function mountPlayback(root, duration, draw, onError) {
     time = Number(scrubber.value);
     setPlaying(false);
   };
-  loop.onchange = () => { direction = 1; };
+  loop.onchange = () => {
+    direction = 1;
+  };
   function preference() {
     if (reduced.matches) setPlaying(false);
   }
@@ -82,7 +87,9 @@ export function mountPlayback(root, duration, draw, onError) {
   return {
     toggle,
     pause: () => setPlaying(false),
-    invalidate: () => { dirty = true; },
+    invalidate: () => {
+      dirty = true;
+    },
     resize() {
       scrubber.max = duration();
       time = Math.min(time, duration());

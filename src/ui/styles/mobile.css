@@ -36,9 +36,6 @@
     font-size: 12px;
     padding: 14px 10px;
   }
-  .why-grid {
-    gap: 24px;
-  }
   .footer {
     padding: 28px 24px;
   }
@@ -174,24 +171,9 @@
   .effect-card .card-label {
     font-size: 11px;
   }
-  .why-grid {
-    grid-template-columns: 1fr;
-    gap: 34px;
-  }
-  .why-card {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 28px;
-  }
   .why-card:last-child {
     border: 0;
     padding-bottom: 0;
-  }
-  .why-card svg {
-    margin-bottom: 16px;
-  }
-  .faq summary {
-    font-size: 15px;
-    line-height: 1.6;
   }
   .footer {
     display: block;

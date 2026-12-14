@@ -16,9 +16,6 @@ export function createSelection(overlay, painter, getImage, update, fail) {
     error = "",
     progress = 0;
   const ctx = overlay.getContext("2d");
-  const accent = getComputedStyle(document.documentElement)
-    .getPropertyValue("--accent")
-    .trim();
   const negative = () =>
     overlay.closest(".editor").querySelector("[data-key=negativePoint]")
       ?.checked;
@@ -28,8 +25,16 @@ export function createSelection(overlay, painter, getImage, update, fail) {
     const W = overlay.width,
       H = overlay.height;
     ctx.clearRect(0, 0, W, H);
+    const accent = getComputedStyle(document.documentElement)
+      .getPropertyValue("--focus")
+      .trim();
     if (outline) {
       ctx.drawImage(outline, x, y, w, h, 0, 0, W, H);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     }
     const unit = W / overlay.clientWidth || 1;
     const coord = (p) => [((p.x - x) * W) / w, ((p.y - y) * H) / h];
@@ -56,7 +61,6 @@ export function createSelection(overlay, painter, getImage, update, fail) {
       o = outline.getContext("2d");
     const bitmap = m.createImageData(width, height),
       edge = o.createImageData(width, height);
-    const rgb = accent.match(/[\da-f]{2}/gi).map((v) => parseInt(v, 16));
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const i = y * width + x,
@@ -74,9 +78,7 @@ export function createSelection(overlay, painter, getImage, update, fail) {
           pixels[i + 1] < 128 ||
           pixels[i - width] < 128 ||
           pixels[i + width] < 128;
-        edge.data[k] = rgb[0];
-        edge.data[k + 1] = rgb[1];
-        edge.data[k + 2] = rgb[2];
+        edge.data[k] = edge.data[k + 1] = edge.data[k + 2] = 255;
         edge.data[k + 3] =
           boundary && Math.floor((x + y) / 6) % 2 === 0 ? 255 : 50;
       }

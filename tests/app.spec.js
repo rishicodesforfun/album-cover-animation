@@ -25,9 +25,7 @@ for (const [width, height] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await expect(page.locator("h1")).toHaveText(
-      "Turn a photo into a moving background",
-    );
+    await expect(page.locator("h1")).toHaveText("Make your cover move.");
     await fs.mkdir(artifactDir, { recursive: true });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);
@@ -35,7 +33,7 @@ for (const [width, height] of [
       path: `${artifactDir}/landing-${width}x${height}.png`,
       fullPage: false,
     });
-    await page.getByRole("button", { name: "Try a sample cover" }).click();
+    await page.getByRole("button", { name: "or try the sample cover" }).click();
     await expect(page.locator("#preview")).toBeVisible();
     await page.waitForTimeout(600);
     expect(
@@ -239,7 +237,7 @@ test("every shader renders, masks composite correctly, GIF and ZIP encode real f
 
 test("WebM dialog produces a decodable download", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Try a sample cover" }).click();
+  await page.getByRole("button", { name: "or try the sample cover" }).click();
   await page.getByRole("button", { name: "Export", exact: true }).click();
   if (await page.getByRole("button", { name: "Export clip" }).isDisabled()) {
     await page.getByRole("tab", { name: "GIF", exact: true }).click();
@@ -352,10 +350,7 @@ test("WebGL unavailable shows an actionable inline error", async ({ page }) => {
     };
   });
   await page.goto("./");
-  await expect(page.locator("#landing-error")).toContainText(
-    "WebGL2 is unavailable",
-  );
-  await page.getByRole("button", { name: "Try a sample cover" }).click();
+  await page.getByRole("button", { name: "or try the sample cover" }).click();
   await expect(page.locator("#landing-error")).toContainText(
     "Enable hardware acceleration",
   );

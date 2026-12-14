@@ -1,4 +1,9 @@
 const paths = {
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  motion: '<path d="M3 15c3-6 5-6 8 0s5 6 10-6"/>',
+  zap: '<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',
+  wave: '<path d="M2 12c4 0 3-7 7-7s3 14 7 14 3-7 6-7"/>',
+  grid: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
   upload:
     '<path d="M12 16V3m-5 5 5-5 5 5M5 14v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',
   play: '<path d="m8 5 11 7-11 7z"/>',

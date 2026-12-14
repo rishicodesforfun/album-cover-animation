@@ -61,10 +61,15 @@
 .control-panel [type="range"]::-webkit-slider-runnable-track {
   background: var(--border-strong);
   border-radius: var(--radius-pill);
+  height: 4px;
+}
+.control-panel [type="range"]::-webkit-slider-thumb {
+  margin-top: -6px;
 }
 .control-panel [type="range"]::-moz-range-track {
   background: var(--border-strong);
   border-radius: var(--radius-pill);
+  height: 4px;
 }
 .editor-hint {
   width: 100%;
