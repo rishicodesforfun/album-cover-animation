@@ -25,6 +25,10 @@ for (const [width, height] of widths) {
     await expect(header).not.toHaveClass(/glass/);
     const logo = await header.locator(".wordmark").boundingBox();
     expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(2);
+    await page.evaluate(() => window.scrollTo({ top: 180, behavior: "instant" }));
+    await expect(header.locator(".wordmark")).not.toBeInViewport();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(header.locator(".wordmark")).toBeInViewport();
     expect(
       await header.evaluate((el) => getComputedStyle(el).backgroundColor),
     ).toBe("rgba(0, 0, 0, 0)");

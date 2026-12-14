@@ -1,5 +1,5 @@
 .site-header {
-  position: fixed;
+  position: absolute;
   z-index: 30;
   inset: 8px 0 auto;
   max-width: none;
