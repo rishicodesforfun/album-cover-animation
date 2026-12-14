@@ -95,6 +95,10 @@ effects.push(myEffect);
 
 No UI changes are needed. Parameters become numeric shader uniforms. Select parameters use an `options` array and numeric indices. Shared uniforms include `u_tex`, `u_mask`, `u_plate`, `u_time`, `u_intensity`, `u_center`, `u_bbox`, and `u_seed`. Return RGBA from `effect(vec2 p)`. Prefer `sampleImage` for image sampling so source crop and transformed mask coverage follow the same coordinates. `needsPlate` exposes a filled background where an element moves. Use closed cycles in `u_time` for seamless effects.
 
+## Tweak the scene
+
+Signal Hill lives in `src/scene/`. The grid, frame budget, loop length, particle counts, and motion timings are in `config.js`. Shape and motion live in individual modules under `layers/`. The seasonal color stops are in `src/ui/styles/tokens.css` and the per-mood modifiers are in `moods.js`. In development, the browser console reports a rolling render cost when the scene is visible. The scene switches to fewer columns and particles when it exceeds the frame budget.
+
 ## Theming
 
 Ink and Paper follow the system preference until you choose a theme using the header toggle. Set the accent in the corresponding block in `src/ui/styles/tokens.css`. Update the hover, text, soft, and focus variants as needed and run `node scripts/contrast-check.mjs`.
@@ -127,8 +131,8 @@ The background plate uses an approximately 8px dilation and a downsampled neares
 - No MP4 option is included; the requested output formats are WebM, GIF, and PNG sequence.
 - Loop/ping-pong/once controls preview navigation. Export renders one forward pass. Fractional speeds change the pacing within closed cycles. Random overlays and fade-in/out intensity curves can still show a boundary.
 - Zoom pulse uses luminance as a lightweight parallax depth approximation. No depth/segmentation model is downloaded. Sample artwork is generated from gradients, geometry, and text.
-- The landing hero uses the supplied landscape footage with separate desktop and portrait phone encodes and no audio track. Playback pauses offscreen and when the tab is hidden.
-- Reduced motion uses a still poster and static thumbnails, disables entrance and scroll animations, and initially pauses the editor. Users can explicitly start playback or export animation.
+- The landing hero draws Signal Hill from a glyph atlas and seeded terrain. It pauses offscreen and when the tab is hidden.
+- Reduced motion uses a still scene and static thumbnails, disables entrance and scroll animations, and initially pauses the editor. Users can explicitly start playback or export animation.
 - The desktop headline uses the requested corrected two-line layout. Mobile follows the three-line reference. Below 900px the preview, horizontal effects, and tabbed control sheet stack with Export fixed at the bottom.
 - Local font files come from Fontsource. All visible palette colors are defined in `src/ui/styles/tokens.css`; shader mask black/white values are data, not UI colors.
 

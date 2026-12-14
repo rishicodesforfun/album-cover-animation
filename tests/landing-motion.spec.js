@@ -1,48 +1,51 @@
 import { test, expect } from "@playwright/test";
 
-for (const [width, height, videoSource] of [
-  [1440, 900, /\/hero\.mp4$/],
-  [390, 844, /\/hero-phone\.mp4$/],
-]) {
-  test(`hero video and scroll reveals at ${width}px`, async ({ page }) => {
+const capture = (canvas) => canvas.evaluate((el) => el.toDataURL());
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`Signal Hill animates and pauses offscreen at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height });
     await page.goto("./");
-    const video = page.locator(".hero-video");
-    const pause = page.getByRole("button", { name: "Pause background video" });
-    await expect(video).toHaveAttribute("src", videoSource);
-    await expect
-      .poll(() => video.evaluate((el) => el.currentTime))
-      .toBeGreaterThan(0);
-
-    await pause.click();
-    await expect.poll(() => video.evaluate((el) => el.paused)).toBe(true);
-    await page.getByRole("button", { name: "Play background video" }).click();
-    await expect.poll(() => video.evaluate((el) => el.paused)).toBe(false);
-
-    const faq = page.locator(".faq details").first();
-    await expect(faq).not.toHaveClass(/revealed/);
+    const canvas = page.locator("#signal-hill");
+    await expect(canvas).toHaveCSS("opacity", "0.55");
+    const first = await capture(canvas);
+    await expect.poll(() => capture(canvas)).not.toBe(first);
+    const faq = page.locator(".faq details").last();
     await faq.scrollIntoViewIfNeeded();
     await expect(faq).toHaveClass(/revealed/);
-    await expect.poll(() => video.evaluate((el) => el.paused)).toBe(true);
+    await page.waitForTimeout(150);
+    const hidden = await capture(canvas);
+    await page.waitForTimeout(200);
+    expect(await capture(canvas)).toBe(hidden);
     await page.locator(".hero h1").scrollIntoViewIfNeeded();
-    await expect.poll(() => video.evaluate((el) => el.paused)).toBe(false);
+    await expect.poll(() => capture(canvas)).not.toBe(hidden);
   });
 }
 
-test("reduced motion keeps the still poster and disables scroll effects", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("season and mood controls redraw a single frame in reduced motion", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("./");
-  const video = page.locator(".hero-video");
-  await expect(video).toHaveAttribute("poster", /hero-poster/);
-  await expect(
-    page.getByRole("button", { name: "Play background video" }),
-  ).toBeVisible();
-  expect(await video.getAttribute("src")).toBeNull();
-
-  const faq = page.locator(".faq details").first();
-  await faq.scrollIntoViewIfNeeded();
-  await expect(faq).toHaveClass(/revealed/);
-  await expect(faq).toHaveCSS("animation-name", "none");
+  const canvas = page.locator("#signal-hill");
+  await expect(canvas).toHaveCSS("opacity", "0.55");
+  await page.getByRole("button", { name: "Spring", exact: true }).click();
+  await page.getByRole("button", { name: "Calm", exact: true }).click();
+  await expect(page.locator(".scene-caption")).toHaveText("Spring / Calm");
+  await expect(page.getByRole("button", { name: "Auto", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Spring", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(100);
+  const spring = await capture(canvas);
+  await page.getByRole("button", { name: "Winter", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Storm", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Storm", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".scene-caption")).toHaveText("Winter / Storm");
+  await expect.poll(() => capture(canvas)).not.toBe(spring);
+  await page.waitForTimeout(100);
+  const still = await capture(canvas);
+  await page.mouse.move(240, 200);
+  await page.waitForTimeout(300);
+  expect(await capture(canvas)).toBe(still);
+  await page.getByRole("button", { name: "Auto", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Auto", exact: true })).toHaveAttribute("aria-pressed", "true");
 });

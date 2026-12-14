@@ -19,6 +19,21 @@
   --sample-text: #ffffff;
   --neutral-black: #000000;
   --neutral-white: #ffffff;
+  /* Season colors: sky pair, ridges, grass pair, three particles, and lamp. */
+  --scene-spring: #b9a7ff #ffd6e8 #9b8cf0 #7e72d8 #5e57b8 #55d6b0 #2fa58e
+    #ff9ec4 #ffffff #ffbdd9 #ffe3a3;
+  --scene-summer: #4db8ff #ffc77a #5aa0e8 #3e7fcf #2c5fb0 #2ec4a6 #1c9a8a
+    #ffe27a #fff2c2 #ffdead #ffd58a;
+  --scene-autumn: #3a2260 #ff8a5b #7a3e8f #5b2d73 #3f1f55 #5a2a5e #8b2f57
+    #ff9a3c #f25c54 #ffd166 #ffc987;
+  --scene-winter: #0f1b3d #bfd7ff #8faee0 #6d8dc9 #4b6aa8 #eaf1ff #c9d8f5
+    #ffffff #cfe3ff #e4efff #ffc47a;
+  --scene-warm: #ffb070;
+  --scene-night: #a8bfff;
+  --scene-white: #faf8ff;
+  --scene-shadow: #200e4e;
+  --scene-aurora: #5cf2c8;
+  --scene-aurora-alt: #8b7cff;
 }
 :root,
 [data-theme="ink"] {
