@@ -20,6 +20,14 @@ for (const [width, height] of widths) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("./?test=1");
+    await expect(page.locator(".site-header button")).toHaveCount(0);
+    const header = page.locator(".site-header");
+    await expect(header).not.toHaveClass(/glass/);
+    const logo = await header.locator(".wordmark").boundingBox();
+    expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(2);
+    expect(
+      await header.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toBe("rgba(0, 0, 0, 0)");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);

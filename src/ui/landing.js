@@ -40,9 +40,8 @@ function startPlayer() {
 
 export function landing(root, open) {
   root.innerHTML = `
-    <header class="site-header glass">
+    <header class="site-header">
       ${wordmark}
-      ${Button({ id: "nav-upload", label: "Create an embed", variant: "primary" })}
     </header>
     <main>
       <section class="hero">
@@ -116,7 +115,6 @@ export function landing(root, open) {
     input.value = "";
   };
   const choose = () => input.click();
-  q("#nav-upload").onclick = choose;
   q("#sample").onclick = () => open(generatedCover("rings"));
   const stops = [...root.querySelectorAll(".command-bar")].map((bar) => {
     bar.querySelector(".primary").onclick = choose;
@@ -128,17 +126,10 @@ export function landing(root, open) {
   });
   const stopScene = mountSceneControls(q(".hero"));
   const stopDrop = mountFileDrop(q(".drop-overlay"), upload);
-  const header = q(".site-header");
-  function nav() {
-    header.classList.toggle("scrolled", scrollY >= 40);
-  }
-  window.addEventListener("scroll", nav, { passive: true });
-  nav();
   return () => {
     mounted = false;
     stops.forEach((stop) => stop());
     stopScene();
     stopDrop();
-    window.removeEventListener("scroll", nav);
   };
 }

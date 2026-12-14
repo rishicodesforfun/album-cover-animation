@@ -1,27 +1,74 @@
-.site-header.glass {
+.site-header {
   position: fixed;
   z-index: 30;
-  inset: 16px var(--gutter) auto;
-  max-width: 920px;
-  height: var(--header-size);
-  margin: auto;
-  padding: 0 8px 0 24px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  border-radius: var(--radius-pill);
-  background-color: var(--glass-base);
+  inset: 8px 0 auto;
+  max-width: none;
+  height: 88px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  transition: background-color var(--motion);
+  pointer-events: none;
 }
-.site-header > .wordmark {
+.site-header::before {
+  content: "";
   position: absolute;
   left: 50%;
+  top: -26px;
+  width: min(540px, 92vw);
+  height: 150px;
   transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(6, 6, 17, 0.72),
+    rgba(6, 6, 17, 0.28) 48%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  animation: brand-halo 10s ease-in-out infinite alternate;
 }
-.site-header.scrolled {
-  background-color: var(--bg-raised);
+.site-header > .wordmark {
+  position: relative;
+  pointer-events: auto;
+  font-size: clamp(33px, 3.4vw, 42px);
+  letter-spacing: -0.06em;
+  color: #fff;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 10, 0.95),
+    0 0 28px rgba(143, 116, 255, 0.42);
+  animation: brand-drift 8s ease-in-out infinite alternate;
+}
+.site-header > .wordmark::after {
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 18px rgba(153, 180, 255, 0.75);
+  animation: brand-pulse 5s ease-in-out infinite alternate;
+}
+@keyframes brand-halo {
+  to {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+@keyframes brand-drift {
+  to {
+    transform: translateY(2px);
+    text-shadow:
+      0 2px 20px rgba(0, 0, 10, 0.95),
+      0 0 32px rgba(115, 218, 255, 0.48);
+  }
+}
+@keyframes brand-pulse {
+  to {
+    opacity: 0.72;
+    transform: scale(1.25);
+  }
 }
 .site-header nav {
   gap: 24px;
@@ -208,17 +255,6 @@
   }
 }
 @media (max-width: 639px) {
-  .site-header.glass {
-    padding-left: 18px;
-  }
-  .site-header #nav-upload {
-    font-size: 0;
-    padding-inline: 16px;
-  }
-  .site-header #nav-upload::after {
-    content: "Embed";
-    font-size: 14px;
-  }
   .site-header nav {
     display: none;
   }
