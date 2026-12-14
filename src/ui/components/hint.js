@@ -9,7 +9,7 @@ try {
 }
 
 export const editorHint = () =>
-  `<div class="editor-hint" ${dismissed ? "hidden" : ""}><p>Pick an effect on the left, drag a slider, export when it looks right.</p>${Button({ id: "dismiss-hint", label: "Dismiss hint", glyph: "close", iconOnly: true, variant: "ghost" })}</div>`;
+  `<div class="editor-hint" ${dismissed ? "hidden" : ""}><p>Pick a style, adjust the effect, then export your animation.</p>${Button({ id: "dismiss-hint", label: "Dismiss hint", glyph: "close", iconOnly: true, variant: "ghost" })}</div>`;
 
 export function mountHint(button) {
   button.onclick = () => {
@@ -20,6 +20,6 @@ export function mountHint(button) {
     } catch {
       /* Use memory. */
     }
-    document.querySelector(".effect-filter input")?.focus();
+    document.querySelector("#style-picker")?.focus();
   };
 }

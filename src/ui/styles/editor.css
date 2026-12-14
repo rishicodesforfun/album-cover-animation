@@ -41,35 +41,8 @@
 }
 .editor-layout {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   min-height: calc(100dvh - var(--header-size));
-}
-.effects-rail {
-  padding: 24px 16px;
-  border-right: 1px solid var(--border);
-}
-.effects-rail > .eyebrow {
-  margin-bottom: 20px;
-}
-.editor-effects {
-  display: grid;
-  gap: 12px;
-}
-.editor-effects .effect-card {
-  position: relative;
-}
-.editor-effects .effect-card canvas {
-  aspect-ratio: 1.55;
-}
-.editor-effects .card-label {
-  font-size: 11px;
-  padding: 12px 10px;
-}
-.editor-effects .effect-card[aria-pressed="true"] {
-  border-color: var(--accent-text);
-}
-.editor-effects .effect-card[aria-pressed="true"] .card-label {
-  color: var(--accent-text);
 }
 .preview-area {
   padding: 28px;

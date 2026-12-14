@@ -24,7 +24,7 @@ for (const [width, height] of widths) {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Make your cover move.",
+      "Make any photo interactive.",
     );
     await expect(
       page.locator("#effects, #how, #faq, .effect-bento"),

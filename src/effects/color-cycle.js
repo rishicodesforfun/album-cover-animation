@@ -25,6 +25,7 @@ export default {
     {
       key: "hueRange",
       label: "Hue range (0 = full cycle)",
+      advanced: true,
       type: "range",
       min: 0,
       max: 180,

@@ -57,7 +57,6 @@
     height: calc(100dvh - var(--header-size));
     min-height: 0;
   }
-  .effects-rail,
   .control-panel,
   .preview-area {
     overflow-y: auto;

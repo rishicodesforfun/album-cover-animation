@@ -14,15 +14,14 @@ import {
 } from "../engine/layers.js";
 import { createSelection } from "./element-selection.js";
 import { layerCopy } from "./content.js";
-import { mountEffectFilter } from "./effect-filter.js";
+import { mountStylePicker } from "./style-picker.js";
 import { Renderer } from "../engine/renderer.js";
 import { defaults, dimensions } from "../engine/state.js";
-import { setMask } from "../engine/mask.js";
+import { getMask, setMask } from "../engine/mask.js";
 import { effects, effectDefaults } from "../effects/index.js";
 import { refreshSlider, toast } from "./components.js";
 import { History } from "./history.js";
 import { MaskPainter } from "./mask-painter.js";
-import { thumbnails } from "./thumbnails.js";
 import { exportDialog } from "./export-dialog.js";
 import { validatePreset } from "./presets.js";
 
@@ -57,7 +56,6 @@ export function editor(
     renderer = new Renderer(canvas),
     overlay = q("#mask-overlay");
   mountHint(q("#dismiss-hint"));
-  mountEffectFilter(q(".effect-filter"), q(".editor-effects"));
   renderer.setImage(image);
   const tint = coverGlow(q(".preview-area"));
   tint(image);
@@ -136,16 +134,47 @@ export function editor(
     style: { ...old.style },
     layers: copyLayers(old.layers),
   }));
-  let stopThumbs = thumbnails(root, image, fail);
+  let trial = null;
   const playback = mountPlayback(
     root,
     () => style.duration,
-    (time) =>
-      renderer.render(effect, params, style, time, {
-        layers: layerState.items,
-      }),
+    (time) => {
+      const whole = trial && !trial.layer;
+      const layers = trial?.layer
+        ? layerState.items.map((item) =>
+            item.id === trial.layer
+              ? { ...item, effectId: trial.effect.id, params: trial.params }
+              : item,
+          )
+        : layerState.items;
+      renderer.render(
+        whole ? trial.effect : effect,
+        whole ? trial.params : params,
+        style,
+        time,
+        { layers },
+      );
+    },
     fail,
   );
+  const picker = mountStylePicker(q(".style-picker"), {
+    getEffect: activeEffect,
+    preview(id) {
+      const next = effects.find((item) => item.id === id);
+      trial = next
+        ? {
+            effect: next,
+            params:
+              next.id === activeEffect().id
+                ? activeParams()
+                : effectDefaults(next),
+            layer: selectedLayer()?.id,
+          }
+        : null;
+      playback.invalidate();
+    },
+    commit: pickEffect,
+  });
   const changeImage = mountImageChange(root, replaceImage, fail);
   function fail(e) {
     q("#editor-error").textContent = e.message;
@@ -199,6 +228,7 @@ export function editor(
     elementSelection.draw();
   }
   function selection() {
+    picker.update();
     root
       .querySelectorAll("[data-effect]")
       .forEach((b) =>
@@ -206,6 +236,7 @@ export function editor(
       );
   }
   function panel() {
+    picker.close();
     const group = q(`[data-panel="${tab}"]`);
     overlay.hidden = tab !== "overlays";
     painter.active = !overlay.hidden;
@@ -241,7 +272,6 @@ export function editor(
         preventScroll: true,
       });
     selection();
-    stopThumbs.refresh();
   }
 
   function setTab(next) {
@@ -311,10 +341,6 @@ export function editor(
     selection();
     commit();
   }
-  q(".editor-effects").onclick = (event) => {
-    const button = event.target.closest("[data-effect]");
-    if (button) pickEffect(button.dataset.effect);
-  };
   q("#undo").onclick = () => restore(history.undo());
   q("#redo").onclick = () => restore(history.redo());
   function randomize() {
@@ -344,8 +370,6 @@ export function editor(
       image = nextImage;
       renderer.setImage(image);
       tint(image);
-      stopThumbs();
-      stopThumbs = thumbnails(root, image, fail);
       painter.canvas.width = image.width;
       painter.canvas.height = image.height;
       painter.cursor = { x: image.width / 2, y: image.height / 2 };
@@ -362,6 +386,7 @@ export function editor(
     }
   }
   q("#export").onclick = () => {
+    picker.close();
     playback.pause();
     closeExport = exportDialog({
       image,
@@ -369,6 +394,8 @@ export function editor(
       params: { ...params },
       style: { ...style },
       layers: copyLayers(layerState.items),
+      mask: getMask().source,
+      loop: q("#loop").value,
       onClose: () => {
         closeExport = null;
         q("#export").focus();
@@ -469,7 +496,7 @@ export function editor(
     narrow.removeEventListener("change", positionExport);
     closeExport?.();
     changeImage.destroy();
-    stopThumbs();
+    picker.destroy();
     elementSelection.reset();
     imageVersion++;
     renderer.dispose();

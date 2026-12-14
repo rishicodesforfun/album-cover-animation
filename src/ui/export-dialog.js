@@ -1,35 +1,81 @@
 import { exportClip, supportedWebM } from "../export/exporter.js";
-import { Select, Slider, Toggle, toast } from "./components.js";
+import { effects } from "../effects/index.js";
+import { Select, Slider, Toggle, refreshSlider, toast } from "./components.js";
 import { Button } from "./components/button.js";
 import { Modal } from "./components/modal.js";
 import { Tabs, mountTabs } from "./components/tabs.js";
+import { embedExportMarkup, mountEmbedExport } from "./embed-export.js";
+
 export function exportDialog({
   image,
   effect,
   params,
   style,
   layers,
+  mask,
+  loop,
   onClose,
 }) {
-  let format = "webm",
+  let mode = "website",
+    format = "webm",
     url,
     controller,
     busy = false;
-  const options = { ...style };
   const dialog = Modal(
     "Export your animation",
-    `<div class="dialog-head"><h2>Export animation</h2>${Button({ id: "close-export", label: "Close export", glyph: "close", iconOnly: true, variant: "ghost" })}</div>${Tabs(
-      "Export format",
+    `
+    <div class="dialog-head"><h2>Export animation</h2>${Button({ id: "close-export", label: "Close export", glyph: "close", iconOnly: true, variant: "ghost" })}</div>
+    ${Tabs(
+      "Output",
       [
-        ["webm", "WebM"],
-        ["gif", "GIF"],
-        ["png", "PNG ZIP"],
+        ["website", "Website embed"],
+        ["media", "Download media"],
       ],
-    )}<div id="tab-content" role="tabpanel" aria-labelledby="option-webm"><div class="export-fields">${Slider({ key: "duration", label: "Duration (seconds)", min: 3, max: 8, step: 0.5, default: 5 }, options.duration, "export")}${Select("Frames per second", "fps", [24, 30, 60], options.fps, "export")}<div class="export-wide">${Select("Aspect ratio", "aspect", ["1:1", "9:16", "16:9", "original"], options.aspect, "export")}${Toggle("Transparent background", "transparent", false, "export")}</div></div><p id="format-note" class="keyboard-note"></p><p id="export-error" class="inline-error" role="alert"></p><button id="start-export" class="primary export-start">Export clip</button><div class="export-progress" hidden><progress value="0" max="1" aria-label="Export progress"></progress><p class="export-status" role="status"></p><button id="cancel-export" class="quiet">Cancel export</button></div><a id="download" class="download-button" hidden>Download</a></div>`,
+      "website",
+      "output-panel",
+    )}
+    <div id="output-panel" role="tabpanel" aria-labelledby="option-website">
+      ${embedExportMarkup(layers)}
+      <div class="media-export" hidden>
+        ${Tabs(
+          "Media format",
+          [
+            ["webm", "WebM"],
+            ["gif", "GIF"],
+            ["png", "PNG ZIP"],
+          ],
+          "webm",
+          "media-panel",
+        )}
+        <div id="media-panel" role="tabpanel" aria-labelledby="option-webm">
+          <div class="export-fields">
+            ${Slider({ key: "duration", label: "Duration (seconds)", min: 3, max: 8, step: 0.5, default: 5 }, style.duration, "export")}
+            ${Select("Frames per second", "fps", [24, 30, 60], style.fps, "export")}
+            <div class="export-wide">${Select("Aspect ratio", "aspect", ["1:1", "9:16", "16:9", "original"], style.aspect, "export")}
+              ${Toggle("Transparent background", "transparent", false, "export")}
+            </div>
+          </div>
+          <p id="format-note" class="keyboard-note"></p>
+        </div>
+      </div>
+    </div>
+    <p id="export-error" class="inline-error" role="alert"></p>
+    <button id="start-export" class="primary export-start">Build website ZIP</button>
+    <div class="export-progress" hidden><progress value="0" max="1" aria-label="Export progress"></progress>
+      <p class="export-status" role="status"></p><button id="cancel-export" class="quiet">Cancel export</button>
+    </div>
+    <a id="download" class="download-button" hidden>Download</a>`,
   );
   dialog.classList.add("glass", "glass-3");
-  dialog.showModal();
-  const q = (s) => dialog.querySelector(s);
+  const q = (selector) => dialog.querySelector(selector);
+  const hover = mountEmbedExport(dialog, effect, params, layers, effects);
+  const download = q("#download");
+  const start = q("#start-export");
+  const progress = q(".export-progress");
+  const status = q(".export-status");
+  const error = q("#export-error");
+  const cancel = q("#cancel-export");
+
   function close() {
     controller?.abort();
     if (url) URL.revokeObjectURL(url);
@@ -38,111 +84,151 @@ export function exportDialog({
     onClose?.();
   }
   q("#close-export").onclick = close;
-  dialog.addEventListener("cancel", (e) => {
-    e.preventDefault();
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
     close();
   });
   function update() {
-    const supported = supportedWebM(),
-      alpha = format !== "webm" || supported.some((t) => t.includes("vp9"));
+    const website = mode === "website";
+    q(".embed-export").hidden = !website;
+    q(".media-export").hidden = website;
+    start.textContent = website ? "Build website ZIP" : "Export clip";
+    const supported = supportedWebM();
+    const alpha =
+      format !== "webm" || supported.some((type) => type.includes("vp9"));
     const toggle = q("[data-key=transparent]");
-    toggle.disabled = !alpha;
+    toggle.disabled = !alpha || busy;
     toggle.closest("label").title = alpha
-      ? "Preserves existing transparent pixels; does not remove an opaque background."
+      ? "Preserves existing transparent pixels."
       : "No VP9 encoder available. Use GIF or PNG for transparency.";
     if (!alpha) toggle.checked = false;
-    q("#format-note").textContent =
-      format === "webm"
-        ? supported.length
-          ? "1080px max · Real-time recording. Keep this tab visible. VP9 alpha playback varies by browser; PNG is lossless."
-          : "WebM recording is unavailable here. Choose GIF or PNG ZIP."
-        : format === "gif"
-          ? "480px max · Frame-by-frame · GIF uses 256 colors and binary transparency."
-          : "1080px max · Frame-by-frame · One lossless PNG per frame. Large exports can use substantial memory.";
-    q("#start-export").disabled = format === "webm" && !supported.length;
+    q("#format-note").textContent = {
+      webm: supported.length
+        ? "1080px max. Keep this tab visible during recording. VP9 alpha playback varies by browser."
+        : "WebM recording is unavailable here. Choose GIF or PNG ZIP.",
+      gif: "480px max. GIF uses 256 colors and binary transparency.",
+      png: "1080px max. One lossless PNG per frame. Large exports can use substantial memory.",
+    }[format];
+    start.disabled =
+      busy || (!website && format === "webm" && !supported.length);
+  }
+  function resetOutput() {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    download.hidden = progress.hidden = true;
+    error.textContent = "";
   }
   mountTabs(q(".tabs"), (next) => {
     if (busy) return false;
-    format = next;
-    q("#tab-content").setAttribute("aria-labelledby", "option-" + format);
+    if (mode !== next) resetOutput();
+    mode = next;
+    q("#output-panel").setAttribute("aria-labelledby", "option-" + mode);
     update();
     return true;
   });
-  dialog.addEventListener("input", (e) => {
-    if (e.target.type === "range") {
-      e.target.closest("label").querySelector("output").value = Number(
-        e.target.value,
-      ).toFixed(1);
-      e.target.style.setProperty(
-        "--fill",
-        `${((e.target.value - 3) / 5) * 100}%`,
-      );
-    }
+  mountTabs(q(".media-export .tabs"), (next) => {
+    if (busy) return false;
+    if (format !== next) resetOutput();
+    format = next;
+    q("#media-panel").setAttribute("aria-labelledby", "option-" + format);
+    update();
+    return true;
   });
-  q("#cancel-export").onclick = () => controller?.abort();
-  q("#start-export").onclick = async () => {
+  dialog.addEventListener("input", (event) => {
+    if (event.target.type === "range") refreshSlider(event.target);
+  });
+  cancel.onclick = () => controller?.abort();
+
+  start.onclick = async () => {
     if (busy) return;
+    resetOutput();
     busy = true;
     controller = new AbortController();
-    q("#export-error").textContent = "";
-    q("#download").hidden = true;
-    q(".export-progress").hidden = false;
+    progress.hidden = cancel.hidden = false;
     q("progress").value = 0;
-    q(".export-status").textContent = "Preparing frames…";
-    q("#cancel-export").hidden = false;
-    dialog
-      .querySelectorAll("input,select,[data-tab],#start-export")
-      .forEach((el) => (el.disabled = true));
-    options.duration = Number(q("[data-key=duration]").value);
-    options.fps = Number(q("[data-key=fps]").value);
-    options.aspect = q("[data-key=aspect]").value;
+    status.textContent =
+      mode === "website" ? "Packaging website files…" : "Preparing frames…";
+    const controls = [
+      ...dialog.querySelectorAll("input,select,[data-tab]"),
+    ].filter((element) => !element.disabled);
+    controls.forEach((element) => {
+      element.disabled = true;
+    });
+    update();
     try {
-      const blob = await exportClip({
-        image,
-        effect,
-        params,
-        layers,
-        style: options,
-        format,
-        transparent: q("[data-key=transparent]").checked,
-        signal: controller.signal,
-        onCodec: (codec) => toast(`Recording with ${codec}.`),
-        onProgress: (p) => {
-          q("progress").value = p;
-          q(".export-status").textContent =
-            `RENDERING · ${Math.round(p * 100)}%`;
-        },
-      });
+      let blob, filename, label;
+      if (mode === "website") {
+        const { embedPackage } = await import("../embed/package.js");
+        const result = await embedPackage({
+          image,
+          effect,
+          params,
+          style,
+          layers,
+          mask,
+          loop,
+          hover: hover(),
+          signal: controller.signal,
+        });
+        blob = result.blob;
+        const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+        status.textContent = `Player ${kb(result.sizes.player)} · Image ${kb(result.sizes.image)} · Masks ${kb(result.sizes.masks)} · Poster ${kb(result.sizes.poster)}`;
+        label = "Download website ZIP";
+        filename = "phanim-website.zip";
+      } else {
+        const options = {
+          ...style,
+          duration: Number(q("[data-key=duration]").value),
+          fps: Number(q("[data-key=fps]").value),
+          aspect: q("[data-key=aspect]").value,
+        };
+        blob = await exportClip({
+          image,
+          effect,
+          params,
+          layers,
+          style: options,
+          format,
+          transparent: q("[data-key=transparent]").checked,
+          signal: controller.signal,
+          onCodec: (codec) => toast(`Recording with ${codec}.`),
+          onProgress: (value) => {
+            q("progress").value = value;
+            status.textContent = `Rendering · ${Math.round(value * 100)}%`;
+          },
+        });
+        filename = `phanim-${effect.id}.${format === "png" ? "zip" : format}`;
+        label = `Download ${format === "png" ? "ZIP" : format.toUpperCase()}`;
+        status.textContent = "Export complete.";
+      }
       if (!dialog.isConnected) return;
-      if (url) URL.revokeObjectURL(url);
+      q("progress").value = 1;
       url = URL.createObjectURL(blob);
-      const link = q("#download");
-      link.href = url;
-      link.download = `phanim-${effect.id}.${format === "png" ? "zip" : format}`;
-      link.textContent = `Download ${format === "png" ? "ZIP" : format.toUpperCase()} · ${(blob.size / 1048576).toFixed(1)} MB`;
-      link.hidden = false;
-      q(".export-status").textContent = "DONE · Your cover has places to be.";
-      link.focus();
-    } catch (e) {
+      download.href = url;
+      download.download = filename;
+      download.textContent = label;
+      download.hidden = false;
+      download.focus();
+    } catch (problem) {
       if (!dialog.isConnected) return;
-      const message =
-        e.name === "AbortError"
-          ? "Export canceled. Your settings are unchanged."
-          : `Export failed: ${e.message}`;
-      q("#export-error").textContent = message;
-      toast(message);
-      q(".export-status").textContent = "";
+      error.textContent =
+        problem.name === "AbortError"
+          ? "Export canceled."
+          : `Export failed. ${problem.message}`;
+      status.textContent = "";
+      progress.hidden = true;
     } finally {
       busy = false;
       if (dialog.isConnected) {
-        dialog
-          .querySelectorAll("input,select,[data-tab],#start-export")
-          .forEach((el) => (el.disabled = false));
-        q("#cancel-export").hidden = true;
+        controls.forEach((element) => {
+          element.disabled = false;
+        });
+        cancel.hidden = true;
         update();
       }
     }
   };
   update();
+  dialog.showModal();
   return close;
 }

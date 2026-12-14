@@ -77,9 +77,9 @@ for (const [width, height] of [
       await expect(page.locator(".layer-item")).toHaveCount(i + 1);
     }
     await page.locator('[data-suggestion="float"]').click();
-    await expect(
-      page.locator('.editor-effects [data-effect="float"]'),
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#style-picker")).toHaveAccessibleName(
+      "Style: Float",
+    );
     await page.getByRole("button", { name: "Move down: Element 3" }).click();
     await expect(page.locator(".layer-item").nth(1)).toContainText("Element 3");
     await page.getByRole("button", { name: "Undo", exact: true }).click();
@@ -250,9 +250,9 @@ test("layer presets restore masks and can retain styles without regions", async 
   await expect(page.locator("#toast")).toHaveText("Preset loaded.");
   await page.locator("#tab-layers").click();
   await page.getByRole("button", { name: "Element 1", exact: true }).click();
-  await expect(
-    page.locator(".editor-effects [data-effect=float]"),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#style-picker")).toHaveAccessibleName(
+    "Style: Float",
+  );
   await expect(
     page.getByRole("button", { name: "Select region for this layer" }),
   ).toHaveCount(0);

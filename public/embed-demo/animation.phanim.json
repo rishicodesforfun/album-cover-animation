@@ -1,0 +1,59 @@
+{
+  "phanim": 1,
+  "image": "image.png",
+  "poster": "poster.png",
+  "whole": {
+    "effect": "glow",
+    "params": {
+      "strength": 0.4,
+      "threshold": 0.3
+    }
+  },
+  "layers": [
+    {
+      "name": "Title",
+      "effect": "float",
+      "params": {
+        "height": 0.035,
+        "sway": 0.014
+      },
+      "opacity": 1,
+      "feather": 2,
+      "blend": "normal",
+      "visible": true,
+      "mask": "mask-1.png"
+    }
+  ],
+  "style": {
+    "opacity": 1,
+    "speed": 1,
+    "easing": "linear",
+    "duration": 4,
+    "fps": 30,
+    "pixelSize": 1,
+    "brightness": 0,
+    "contrast": 1,
+    "saturation": 1,
+    "hue": 0,
+    "posterize": 0,
+    "duotone": 0,
+    "grain": 0,
+    "vignette": 0,
+    "aberration": 0,
+    "scanlines": 0,
+    "blend": "normal",
+    "curve": "flat",
+    "seed": 1,
+    "background": "#07070c",
+    "aspect": "1:1",
+    "invert": false,
+    "feather": 0
+  },
+  "loop": "loop",
+  "accent": "#7c6cff",
+  "hover": {
+    "layer": "whole",
+    "param": "strength",
+    "to": 0.94
+  }
+}

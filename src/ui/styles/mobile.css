@@ -1,6 +1,6 @@
 @media (min-width: 900px) and (max-width: 1150px) {
   .editor-layout {
-    grid-template-columns: 150px minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 300px;
   }
   .preview-area {
     padding: 20px;
@@ -78,31 +78,6 @@
   .preview-top,
   .transport {
     max-width: 480px;
-  }
-  .effects-rail {
-    order: 1;
-    padding: 18px 20px;
-    border: 0;
-    border-top: 1px solid var(--border);
-  }
-  .effects-rail > .eyebrow {
-    margin-bottom: 12px;
-  }
-  .editor-effects {
-    display: flex;
-    overflow-x: auto;
-    gap: 10px;
-    padding: 4px 4px 12px;
-    margin: 0 -4px;
-    scroll-snap-type: x mandatory;
-  }
-  .editor-effects .effect-card {
-    flex: 0 0 130px;
-    scroll-snap-align: start;
-  }
-  .editor-effects .card-label {
-    font-size: 10px;
-    padding: 10px 8px;
   }
   .control-panel {
     order: 2;

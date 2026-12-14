@@ -25,7 +25,7 @@ for (const [width, height] of [
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await expect(page.locator("h1")).toHaveText("Make your cover move.");
+    await expect(page.locator("h1")).toHaveText("Make any photo interactive.");
     await fs.mkdir(artifactDir, { recursive: true });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);
@@ -47,15 +47,13 @@ for (const [width, height] of [
       "Wave ripple",
       "VHS scanlines",
       "Zoom pulse",
+      "Wave ripple",
     ]) {
-      await page
-        .getByRole("button", { name: `Use ${effect}`, exact: true })
-        .click();
+      await page.locator("#style-picker").click();
+      await page.getByRole("combobox", { name: "Find a style" }).fill(effect);
+      await page.getByRole("option", { name: effect, exact: true }).click();
       await expect(page.locator(".panel-title")).toHaveText(effect);
     }
-    await page
-      .getByRole("button", { name: "Use Wave ripple", exact: true })
-      .click();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);
     await page.screenshot({
@@ -91,6 +89,9 @@ for (const [width, height] of [
     );
     await page.getByRole("button", { name: "Export", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    await page
+      .getByRole("tab", { name: "Download media", exact: true })
+      .click();
     await page.getByRole("tab", { name: "GIF", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Export clip" }),
@@ -239,6 +240,7 @@ test("WebM dialog produces a decodable download", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "or try the sample cover" }).click();
   await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("tab", { name: "Download media", exact: true }).click();
   if (await page.getByRole("button", { name: "Export clip" }).isDisabled()) {
     await page.getByRole("tab", { name: "GIF", exact: true }).click();
     await expect(

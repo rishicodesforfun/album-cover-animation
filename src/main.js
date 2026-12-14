@@ -8,6 +8,7 @@ import "./ui/styles/product.css";
 import "./ui/styles/reel.css";
 import "./ui/styles/album.css";
 import "./ui/styles/studio.css";
+import "./ui/styles/embed.css";
 import { landing } from "./ui/landing.js";
 import { toast } from "./ui/components.js";
 import { initializeGlass } from "./ui/glass.js";

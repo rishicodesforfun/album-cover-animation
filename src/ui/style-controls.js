@@ -3,21 +3,7 @@ import { Field, Slider, Select, Toggle, ColorPicker } from "./components.js";
 import { Collapsible } from "./components/collapsible.js";
 import { defaults } from "../engine/state.js";
 
-export const styleRanges = [
-  ["opacity", "Effect opacity", 0, 1, 0.01],
-  ["speed", "Speed", 0.1, 3, 0.05],
-  ["duration", "Duration (seconds)", 3, 8, 0.5],
-  ["pixelSize", "Pixel size", 1, 64, 1],
-  ["brightness", "Brightness", -0.5, 0.5, 0.01],
-  ["contrast", "Contrast", 0, 2, 0.01],
-  ["saturation", "Saturation", 0, 2, 0.01],
-  ["hue", "Hue shift", -180, 180, 1],
-  ["posterize", "Posterize (0 = off)", 0, 16, 1],
-  ["grain", "Grain", 0, 1, 0.01],
-  ["vignette", "Vignette", 0, 1, 0.01],
-  ["aberration", "Chromatic aberration", 0, 1, 0.01],
-  ["scanlines", "Scanlines", 0, 1, 0.01],
-];
+import { styleRanges } from "../engine/animation-options.js";
 
 export const rangeDef = (key) => {
   const [k, label, min, max, step] = styleRanges.find((r) => r[0] === key);

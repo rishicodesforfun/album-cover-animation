@@ -1,6 +1,5 @@
 import { wordmark } from "./landing.js";
-import { cards } from "./effect-gallery.js";
-import { effectFilter } from "./effect-filter.js";
+import { stylePickerMarkup } from "./style-picker.js";
 import { layerCopy } from "./content.js";
 import { Button } from "./components/button.js";
 import { editorHint } from "./components/hint.js";
@@ -28,12 +27,9 @@ export function editorLayout() {
         <input id="change-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
       </header>
       <div class="editor-layout">
-        <aside class="effects-rail" aria-label="Animation effects">
-          <p class="eyebrow">Choose an effect</p>
-          ${effectFilter()}<div class="editor-effects">${cards()}</div>
-        </aside>
         <section class="preview-area" aria-label="Animation preview">
           ${editorHint()}
+          ${stylePickerMarkup}
           <div class="preview-top"><p class="eyebrow">Live preview</p><span class="caption" id="preview-size"></span></div>
           <div class="preview-stage">
             <canvas id="preview" aria-label="Animated album cover"></canvas>

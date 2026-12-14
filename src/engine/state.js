@@ -33,6 +33,6 @@ export function dimensions(aspect, image, max = 1080) {
       ? image.width / image.height
       : { "1:1": 1, "9:16": 9 / 16, "16:9": 16 / 9 }[aspect] || 1;
   return ratio >= 1
-    ? [max, Math.round(max / ratio)]
-    : [Math.round(max * ratio), max];
+    ? [max, Math.max(1, Math.round(max / ratio))]
+    : [Math.max(1, Math.round(max * ratio)), max];
 }

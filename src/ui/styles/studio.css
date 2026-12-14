@@ -18,22 +18,6 @@
   padding-inline: 12px;
   background: var(--bg);
 }
-.effects-rail {
-  border: 0;
-  padding: 12px;
-}
-.editor-effects .effect-card {
-  border-radius: var(--radius-control);
-  background: var(--glass-2);
-  box-shadow: inset 0 1px 0 var(--glass-edge);
-  border: 1px solid var(--glass-border);
-}
-.editor-effects .effect-card[aria-pressed="true"] {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--ui-gradient) border-box;
-}
 .preview-area {
   border-radius: var(--panel-radius);
   background:

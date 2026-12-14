@@ -12,6 +12,8 @@ import { coverCopy } from "./content.js";
 import { icon } from "./icons.js";
 import { generatedCover } from "../showcase/covers.js";
 import { loadImage } from "../engine/image.js";
+import { embedCode, playerName, recipeName } from "../embed/recipe.js";
+import { escapeHTML } from "./components/text.js";
 
 export const wordmark =
   '<a class="wordmark" href="#" aria-label="phanim home">phanim<span aria-hidden="true"></span></a>';
@@ -24,25 +26,51 @@ const formats = [
   ["GIF", "A loop that plays in most apps."],
   ["PNG frames", "A lossless sequence for editing."],
 ];
+const demo = "./embed-demo/";
+const site = new URL(import.meta.env.BASE_URL, document.baseURI);
+const demoCode = embedCode(
+  new URL(demo, site).href,
+  "Animated Solar artwork",
+  new URL(playerName, site).href,
+);
+
+function startPlayer() {
+  if (document.querySelector("script[data-phanim-runtime]")) return;
+  const script = document.createElement("script");
+  script.type = "module";
+  script.src = import.meta.env.BASE_URL + playerName;
+  script.dataset.phanimRuntime = "";
+  document.head.append(script);
+}
 
 export function landing(root, open) {
   root.innerHTML = `
     <header class="site-header glass">
       ${wordmark}
-      ${Button({ id: "nav-upload", label: "Upload a cover", variant: "primary" })}
+      ${Button({ id: "nav-upload", label: "Create an embed", variant: "primary" })}
     </header>
     <main>
       <section class="hero">
         ${sceneMarkup}
         <div class="hero-content">
-          <p class="hero-chip glass">24 animation styles / runs in your browser</p>
-          <h1>Make your cover <em class="gradient-text">move.</em></h1>
-          <p class="lead">Search for an album or drop in your own cover. Pick a style, export a clip. Everything stays in your browser.</p>
+          <p class="hero-chip glass">Interactive images for the web</p>
+          <h1>Make any photo <em class="gradient-text">interactive.</em></h1>
+          <p class="lead">Animate the whole image or just one part, then embed it on your website.</p>
           ${command("Upload")}
           <p id="landing-error" class="inline-error" role="alert"></p>
           ${Button({ id: "sample", label: "or try the sample cover", variant: "ghost" })}
-          <p class="hero-privacy">${icon("lock")} Images never leave your browser</p>
+          <p class="hero-privacy">${icon("lock")} Images are processed in your browser</p>
         </div>
+        <figure class="embed-demo glass glass-2">
+          <phanim-player src="${demo}${recipeName}" poster="${demo}poster.png" alt="Animated Solar artwork" style="--phanim-ratio: 1">
+            <img src="${demo}poster.png" alt="Solar artwork" width="480" height="480">
+          </phanim-player>
+          <figcaption>
+            <span>Website embed</span>
+            ${Button({ id: "copy-demo", label: "Copy embed code", variant: "ghost" })}
+          </figcaption>
+          <pre><code>${escapeHTML(demoCode)}</code></pre>
+        </figure>
         ${sceneControls}
       </section>
       <div id="showcase"></div>
@@ -51,7 +79,7 @@ export function landing(root, open) {
         <p>Use PNG frames for lossless transparency.</p>
       </section>
       <section class="section closing-section">
-        <div class="closing glass glass-2"><h2>Your cover, moving in under a minute.</h2>${command("Upload")}</div>
+        <div class="closing glass glass-2"><h2>Make an image move on your site.</h2>${command("Upload")}</div>
       </section>
     </main>
     <footer class="footer">${wordmark}<div><p>${coverCopy.privacy}</p><p>${coverCopy.rights}</p></div>
@@ -61,6 +89,20 @@ export function landing(root, open) {
     <div class="drop-overlay glass glass-3" hidden><strong>Drop to animate</strong></div>`;
 
   const q = (selector) => root.querySelector(selector);
+  startPlayer();
+  q("#copy-demo").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(demoCode);
+      toast("Embed code copied.");
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(q(".embed-demo code"));
+      selection.removeAllRanges();
+      selection.addRange(range);
+      toast("Select and copy the embed code.");
+    }
+  };
   const input = q("#upload"),
     overlay = q(".drop-overlay"),
     error = q("#landing-error");

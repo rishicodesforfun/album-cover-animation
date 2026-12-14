@@ -1,0 +1,76 @@
+import { test, expect } from "@playwright/test";
+
+test("hover and arrow previews render on the image, cancel, and commit one undo step", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await page.getByRole("button", { name: "or try the sample cover" }).click();
+  const trigger = page.locator("#style-picker");
+  const canvas = page.locator("#preview");
+  const frame = () => canvas.evaluate((element) => element.toDataURL());
+  await expect
+    .poll(() => canvas.evaluate((element) => element.width))
+    .toBeGreaterThan(300);
+  await page.waitForFunction(
+    () => document.querySelector("#time-readout").textContent.length > 0,
+  );
+  const before = await frame();
+  await expect(
+    page.getByRole("button", { name: "Undo", exact: true }),
+  ).toBeDisabled();
+  await trigger.click();
+  const filter = page.getByRole("combobox", { name: "Find a style" });
+  await filter.fill("Halftone");
+  const option = page.getByRole("option", { name: "Halftone", exact: true });
+  await option.hover();
+  await expect(page.getByText("Previewing", { exact: true })).toBeVisible();
+  await expect.poll(frame).not.toBe(before);
+  await page.mouse.move(0, 0);
+  await expect.poll(frame).toBe(before);
+  await filter.press("ArrowDown");
+  await expect(page.getByText("Previewing", { exact: true })).toBeVisible();
+  await filter.press("Escape");
+  await expect.poll(frame).toBe(before);
+  await expect(trigger).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Undo", exact: true }),
+  ).toBeDisabled();
+
+  await trigger.click();
+  await filter.fill("Halftone");
+  await filter.press("ArrowDown");
+  await filter.press("Enter");
+  await expect(trigger).toHaveAccessibleName("Style: Halftone");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(trigger).not.toHaveAccessibleName("Style: Halftone");
+  await expect(
+    page.getByRole("button", { name: "Undo", exact: true }),
+  ).toBeDisabled();
+});
+
+test("touch preview requires Apply", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("./");
+    await page.getByRole("button", { name: "or try the sample cover" }).tap();
+    const trigger = page.locator("#style-picker");
+    await trigger.tap();
+    await page
+      .getByRole("combobox", { name: "Find a style" })
+      .fill("Wave ripple");
+    await page.getByRole("option", { name: "Wave ripple", exact: true }).tap();
+    await expect(page.getByText("Previewing", { exact: true })).toBeVisible();
+    await expect(trigger).not.toHaveAccessibleName("Style: Wave ripple");
+    await page.getByRole("button", { name: "Apply", exact: true }).tap();
+    await expect(trigger).toHaveAccessibleName("Style: Wave ripple");
+  } finally {
+    await context.close();
+  }
+});

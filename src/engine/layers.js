@@ -118,7 +118,12 @@ export async function buildPlate(image, mask) {
   return plate;
 }
 
-export async function makeLayer(image, mask, settings = {}) {
+export async function makeLayer(
+  image,
+  mask,
+  settings = {},
+  id = crypto.randomUUID(),
+) {
   const bounds = mask
     ? geometry(mask)
     : { bbox: [0, 0, 1, 1], center: [0.5, 0.5] };
@@ -132,7 +137,7 @@ export async function makeLayer(image, mask, settings = {}) {
       params[p.key] = Math.max(p.min, Math.min(p.max, value));
   }
   return {
-    id: crypto.randomUUID(),
+    id,
     name: String(settings.name || "Element").slice(0, 48),
     mask,
     plate: mask ? await buildPlate(image, mask) : null,

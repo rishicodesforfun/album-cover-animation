@@ -9,10 +9,24 @@ export function renderPanel(
   tab,
   { effect, params, style, painter, layers, selected, selection, whole },
 ) {
+  const controls = () => {
+    const regular = effect.params.filter((param) => !param.advanced);
+    const main = effectParams({ params: regular.slice(0, 3) }, params);
+    const advanced = [
+      ...regular.slice(3),
+      ...effect.params.filter((param) => param.advanced),
+    ];
+    return (
+      main +
+      (advanced.length
+        ? Collapsible("Advanced", effectParams({ params: advanced }, params))
+        : "")
+    );
+  };
   if (tab === "effect")
     return `
     <h2 class="panel-title">${effect.name}</h2>
-    ${effectParams(effect, params)}
+    ${controls()}
     <div class="button-row">
       ${Button({ id: "randomize", label: "Randomize", glyph: "shuffle", size: "dense" })}
       ${Button({ id: "reset-effect", label: "Reset effect", size: "dense" })}
@@ -21,7 +35,7 @@ export function renderPanel(
   if (tab === "layers")
     return (
       layerControls(layers, selected, selection, whole) +
-      (selected ? effectParams(effect, params) : "")
+      (selected ? controls() : "")
     );
   if (tab !== "overlays") return styleControls(style, tab);
   return (

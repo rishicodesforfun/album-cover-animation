@@ -1,8 +1,13 @@
-export function Tabs(label, items, active = items[0][0]) {
+export function Tabs(
+  label,
+  items,
+  active = items[0][0],
+  panel = "tab-content",
+) {
   return `<div class="tabs" role="tablist" aria-label="${label}">${items
     .map(
       ([id, name]) =>
-        `<button type="button" role="tab" id="option-${id}" data-tab="${id}" aria-controls="tab-content" aria-selected="${id === active}" tabindex="${id === active ? 0 : -1}">${name}</button>`,
+        `<button type="button" role="tab" id="option-${id}" data-tab="${id}" aria-controls="${panel}" aria-selected="${id === active}" tabindex="${id === active ? 0 : -1}">${name}</button>`,
     )
     .join("")}</div>`;
 }

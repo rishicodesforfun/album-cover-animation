@@ -25,6 +25,7 @@ export default {
     {
       key: "originX",
       label: "Origin X",
+      advanced: true,
       type: "range",
       min: 0,
       max: 1,
@@ -34,6 +35,7 @@ export default {
     {
       key: "originY",
       label: "Origin Y",
+      advanced: true,
       type: "range",
       min: 0,
       max: 1,

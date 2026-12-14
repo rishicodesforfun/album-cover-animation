@@ -1,6 +1,6 @@
 # phanim
 
-A browser-only photo animator for website backgrounds and covers. Upload PNG, JPG, or WEBP art, pick from 24 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
+A browser-only editor for making interactive images you can embed on a website. Upload PNG, JPG, or WEBP art, pick from 24 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
 
 Your images are never uploaded. Searching sends your search text to Apple's iTunes Search API and, when needed, MusicBrainz. Cover images load from Apple's and the Cover Art Archive's servers. The selection model downloads from Hugging Face when you first use selection, subject to browser caching. Artwork belongs to its rights holders. Use it only where you have permission.
 
@@ -46,9 +46,23 @@ gh workflow run deploy.yml --ref main
 gh run list --workflow deploy.yml
 ```
 
+## Embed on your website
+
+1. Open an image, choose a **Style**, and optionally animate individual regions in **Layers**.
+2. Choose **Export ? Website embed**, then **Build website ZIP**. Copy the embed code from the same dialog. Use **Download media** for WebM, GIF, or ZIP of PNG frames.
+3. Extract the ZIP into a folder served over HTTP or HTTPS. Open its `index.html` to check the result, then paste the snippet onto your site. Update both paths and the poster path to match the folder you deployed.
+
+The ZIP includes `phanim-player.js`, `animation.phanim.json`, the source image, a still poster, any painted mask and layer masks, and the runnable example. Keep the filenames and relative locations together. The player resolves recipe asset URLs relative to the recipe's final URL. If the files are hosted on another origin, allow your website's origin in `Access-Control-Allow-Origin` for the module, recipe, image, and masks. Serve the JS as JavaScript, the recipe as JSON, and image assets as their image MIME types. No phanim server or selection model is needed to play a hosted export.
+
+The recipe has a separate `phanim: 1` version marker. It stores a structured effect and properties for the whole image and each layer, plus grading and timing. An optional `hover` entry selects `"whole"` or a zero-based layer index, a registered numeric parameter, and a target value. The player limits the target to the effect's supported range. On mouse exit it restores the authored value. Players share one WebGL context, suspend offscreen or while the tab is hidden, and use the poster for reduced motion or playback errors.
+
+To try the example locally, run `python -m http.server 8080` from the unzipped folder, then open `http://localhost:8080`. The landing-page Solar demo uses the same export format. With the dev server running, regenerate its artwork and recipe with `node scripts/generate-embed-demo.mjs`.
+
+In the production Solar demo, the standalone player is 39.6 kB minified or 13.6 kB gzipped. The 720 × 720 source PNG is 108.7 kB, its layer mask is 13.1 kB, the poster is 114.7 kB, and the recipe is 1.0 kB. Export reports the sizes for each project.
+
 ## Editor
 
-- Browse 24 effects across Motion, Distort, Digital, and Light. Search by name or filter by category. One shared renderer draws low-resolution thumbnails for visible cards.
+- Find a style by name or category. Hover or use the arrow keys to preview on the active layer. Click or press Enter to apply, or press Escape to cancel. On touch, tap a style and then choose Apply.
 - Style: opacity, speed, easing, duration, FPS, pixel size, brightness, contrast, saturation, hue, posterize, duotone, grain, vignette, chromatic aberration, scanlines, blend mode, intensity curve, seed, background, crop, and presets.
 - Mask: additive brush, rectangle, ellipse, feather, invert, clear. The mask overlay appears only in the editor.
 - Undo/redo keeps up to 25 settings/mask snapshots. Changing an image starts a fresh history to avoid incompatible mask dimensions.
@@ -155,6 +169,7 @@ Tests cover all 24 shaders, cover search, element layers, mask preview/export pi
 ```text
 src/engine/       Renderer, shared shaders, image loading, mask API
 src/effects/      One module per effect, plus registry
+src/embed/        Website recipe, ZIP export, and standalone player
 src/scene/        Signal Hill glyph renderer and palettes
 src/showcase/     Generated covers, masks, and reel presets
 src/search/       Album and artwork provider clients
