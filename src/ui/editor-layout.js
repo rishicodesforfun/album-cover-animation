@@ -35,11 +35,12 @@ export function editorLayout() {
             ${Button({ id: "quick-select", label: "Select subject", glyph: "layers", variant: "ghost" })}
           </div>
           <div class="preview-top"><p class="eyebrow">Live preview</p><span class="caption" id="preview-size"></span></div>
-          <div class="preview-stage">
+          <div class="preview-viewport"><div class="preview-stage">
             <canvas id="preview" aria-label="Animated album cover"></canvas>
             <div class="preview-pulse" aria-hidden="true"></div>
             <canvas id="mask-overlay" tabindex="0" aria-label="Mask canvas. Arrow keys move the brush. Enter paints or places a shape." hidden></canvas>
             <canvas id="selection-overlay" tabindex="0" aria-label="${layerCopy.instruction}" hidden></canvas>
+          </div>
           </div>
           <div class="transport">
             <button id="play" class="icon-only" aria-label="Pause animation" title="Pause animation"></button>

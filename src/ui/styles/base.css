@@ -5,6 +5,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-size) + 16px);
 }
+html:has(.editor) {
+  scroll-behavior: auto;
+}
 body {
   margin: 0;
   background: var(--bg);

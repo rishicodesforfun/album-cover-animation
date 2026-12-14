@@ -34,6 +34,43 @@
 @media (min-width: 900px) {
   .editor-layout {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .editor-sidebar {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  .editor-sidebar > * {
+    flex-shrink: 0;
+  }
+  .preview-area {
+    min-height: 0;
+    scrollbar-gutter: stable;
+  }
+}
+.preview-viewport {
+  width: 100%;
+  height: min(60dvh, 680px);
+  min-height: 110px;
+  flex: 1 1 auto;
+  container-type: size;
+  overflow-anchor: none;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.preview-viewport .preview-stage {
+  width: min(100cqw, calc(100cqh * var(--frame-ratio, 1)), var(--preview-size, 600px));
+  aspect-ratio: var(--frame-ratio, 1);
+}
+.preview-area > :not(.preview-viewport) {
+  flex-shrink: 0;
+}
+@media (max-width: 899px) {
+  .preview-viewport {
+    flex: none;
+    height: min(100vw - 64px, 53dvh, 480px);
   }
 }
 .editor-sidebar {

@@ -1,5 +1,29 @@
 import { test, expect } from "@playwright/test";
 
+for (const width of [1100, 390]) {
+  test(`aspect changes keep the active control in place at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("./");
+    await page.locator("#sample").click();
+    await page.getByRole("option", { name: "Zoom pulse", exact: true }).click();
+    const aspect = page.locator("#quick-aspect");
+    await aspect.scrollIntoViewIfNeeded();
+    await aspect.focus();
+    const initial = await aspect.boundingBox();
+    for (const ratio of ["9:16", "16:9", "1:1"]) {
+      await aspect.selectOption(ratio);
+      await expect(aspect).toBeFocused();
+      const bounds = await aspect.boundingBox();
+      expect(Math.abs(bounds.y - initial.y)).toBeLessThan(2);
+      const [w, h] = ratio.split(":").map(Number);
+      const frame = await page.locator(".preview-stage").boundingBox();
+      expect(frame.width / frame.height).toBeCloseTo(w / h, 2);
+    }
+    await page.locator("#tab-layers").click();
+    await expect(page.locator('[data-panel="layers"]')).toHaveAttribute("open", "");
+  });
+}
+
 test("style choices preview in motion before edit controls appear", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });

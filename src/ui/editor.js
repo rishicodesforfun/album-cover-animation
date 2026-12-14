@@ -285,7 +285,8 @@ export function editor(
   quickAspect.onchange = () => {
     style.aspect = quickAspect.value;
     resize();
-    panel();
+    const panelAspect = q('#settings-panel [data-key="aspect"]');
+    if (panelAspect) panelAspect.value = style.aspect;
     commit();
   };
   function fail(e) {
@@ -348,8 +349,8 @@ export function editor(
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = overlay.width = selectionOverlay.width = w;
       canvas.height = overlay.height = selectionOverlay.height = h;
-      q(".preview-stage").style.aspectRatio = `${w}/${h}`;
     }
+    q(".preview-stage").style.setProperty("--frame-ratio", w / h);
     q("#preview-size").textContent = `${w} × ${h} · ${style.fps} FPS`;
     if (quickAspect) quickAspect.value = style.aspect;
     playback.resize();
