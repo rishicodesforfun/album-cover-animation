@@ -83,3 +83,9 @@ The layered export test checks a moved selection against an originally transpare
 | Safari on macOS or iOS     | Unverified                             | Unverified          |
 
 The WebM codec checks cover decoding the layered recording. PNG and GIF are the verified alpha formats. Actual Safari and physical devices were unavailable.
+
+## Album search provider checks, 14 December 2026
+
+- Cover Art Archive: from a localhost page, CORS requests in installed Chrome and Playwright Firefox returned HTTP 200 for the Rumours release-group JSON, the front-500 shortcut and all six URLs in the returned Front and Back entries. Those entries supplied 250px and 500px thumbnails plus the original image for each side. The image requests followed redirects to archive.org and returned image/jpeg. This is a sample of one release group. The picker probes each archive thumbnail and checks the full image before enabling animation.
+- iTunes: five paired US-storefront requests used entity=album, with and without attribute=albumTerm. Rumours, Blonde, OK Computer, Discovery, and Currents all returned identical top five titles and artists within each pair. The app omits the attribute and ranks albums locally.
+- No real artwork was saved to the repository. Safari on Apple hardware was not tested.
