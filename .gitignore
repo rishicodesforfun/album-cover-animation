@@ -1,7 +1,9 @@
 node_modules/
 dist/
 test-results/
+test-results-visual/
 playwright-report/
 .DS_Store
+# artifacts/browser-probe.json is committed on purpose; BROWSER_NOTES.md cites it.
 artifacts/*.png
 artifacts/**/*.png
