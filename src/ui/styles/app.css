@@ -197,14 +197,23 @@ button.icon-only svg {
   overflow: hidden;
   border-bottom: 1px solid var(--hairline);
 }
-.hero-video {
+.ascii-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  object-fit: cover;
-  object-position: center;
+}
+.ascii-toggle.icon-only {
+  position: absolute;
+  z-index: 2;
+  inset: auto max(20px, calc((100% - 1040px) / 2)) 16px auto;
+  width: 44px;
+  min-height: 44px;
+  background: var(--void-black);
+}
+.ascii-toggle[hidden] {
+  display: none;
 }
 .hero:after {
   content: "";
@@ -214,28 +223,14 @@ button.icon-only svg {
   background:
     radial-gradient(
       ellipse at center,
-      color-mix(in srgb, var(--void-black) 70%, transparent),
+      color-mix(in srgb, var(--void-black) 88%, transparent),
       transparent 88%
     ),
     linear-gradient(
-      color-mix(in srgb, var(--void-black) 54%, transparent),
-      color-mix(in srgb, var(--void-black) 32%, transparent) 45%,
+      color-mix(in srgb, var(--void-black) 26%, transparent),
+      color-mix(in srgb, var(--void-black) 12%, transparent) 45%,
       var(--void-black)
     );
-}
-.hero-video-toggle.icon-only {
-  position: absolute;
-  z-index: 2;
-  inset: auto max(20px, calc((100% - 1040px) / 2)) 18px auto;
-  width: 44px;
-  min-height: 44px;
-  background: color-mix(in srgb, var(--void-black) 86%, transparent);
-  color: var(--bone);
-  border-color: var(--ash);
-}
-.hero-video-toggle.icon-only:hover {
-  color: var(--lime);
-  background: var(--coal);
 }
 .hero .eyebrow,
 .hero .caption {

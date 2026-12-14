@@ -1,6 +1,7 @@
 import { effects } from "../effects/index.js";
 import { vertex, header, footer } from "./shaders.js";
 import { getMask } from "./mask.js";
+import { glyphPixels, glyphRamp, glyphTile } from "./glyph-atlas.js";
 
 const compositeGrade = {
   id: "$composite-grade",
@@ -60,6 +61,28 @@ export class Renderer {
         }),
       );
     });
+  }
+  bindGlyphAtlas() {
+    const g = this.gl;
+    g.activeTexture(g.TEXTURE5);
+    if (this.glyphTexture) {
+      g.bindTexture(g.TEXTURE_2D, this.glyphTexture);
+      return;
+    }
+    this.glyphTexture = this.texture();
+    g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
+    g.texImage2D(
+      g.TEXTURE_2D,
+      0,
+      g.R8,
+      glyphRamp.length * glyphTile[0],
+      glyphTile[1],
+      0,
+      g.RED,
+      g.UNSIGNED_BYTE,
+      glyphPixels,
+    );
+    g.pixelStorei(g.UNPACK_ALIGNMENT, 4);
   }
   texture() {
     const g = this.gl,
@@ -240,6 +263,7 @@ export class Renderer {
       [1, phase, 1 - phase, 0.5 - 0.5 * Math.cos(phase * Math.PI * 2)][
         ["flat", "fade in", "fade out", "pulse"].indexOf(style.curve)
       ] ?? 1;
+    if (uniforms.has("glyphAtlas")) this.bindGlyphAtlas();
     // Whole cycles close the loop. Fractional speeds redistribute the pace within each cycle.
     const cycles = Math.max(1, Math.round(style.speed));
     const oscillation = Math.sin(phase * Math.PI * 2) / (Math.PI * 2);
@@ -254,6 +278,7 @@ export class Renderer {
       ...params,
       image: 0,
       maskTex: 1,
+      glyphAtlas: 5,
       resolution: [this.canvas.width, this.canvas.height],
       imageSize: this.size,
       time: loopTime * style.duration,
@@ -369,6 +394,7 @@ export class Renderer {
     const g = this.gl;
     g.deleteTexture(this.imageTexture);
     g.deleteTexture(this.maskTexture);
+    g.deleteTexture(this.glyphTexture ?? null);
     g.deleteBuffer(this.buffer);
     for (const { p } of this.programs.values()) g.deleteProgram(p);
     this.programs.clear();

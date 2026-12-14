@@ -1,6 +1,6 @@
 # Anim Album
 
-A static, browser-only album cover animator. Upload PNG, JPG, or WEBP art, pick from 24 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
+A static, browser-only album cover animator. Upload PNG, JPG, or WEBP art, pick from 25 WebGL2 effects, animate individual regions, tune the style, and export WebM, GIF, or a ZIP of PNG frames. No backend, accounts, analytics, CDN assets, or image uploads.
 
 Your images are never uploaded. Cover search sends search text to [Apple's iTunes Search API](https://performance-partners.apple.com/search-api) and to MusicBrainz when Apple has no matches or is unreachable. Artwork comes from those providers and the Cover Art Archive. Selecting an element downloads the [SlimSAM model](https://huggingface.co/Xenova/slimsam-77-uniform) from Hugging Face on demand. The model uses the browser's cache and inference runs locally. Artwork belongs to its rights holders. Use it only where you have the right to.
 
@@ -48,7 +48,7 @@ gh run list --workflow deploy.yml
 
 ## Editor
 
-- Browse 24 effects across Motion, Distort, Digital, and Light. Search by name or filter by category. One shared renderer draws low-resolution thumbnails for visible cards.
+- Browse 25 effects across Motion, Distort, Digital, and Light. Search by name or filter by category. One shared renderer draws low-resolution thumbnails for visible cards.
 - Style: opacity, speed, easing, duration, FPS, pixel size, brightness, contrast, saturation, hue, posterize, duotone, grain, vignette, chromatic aberration, scanlines, blend mode, intensity curve, seed, background, crop, and presets.
 - Mask: additive brush, rectangle, ellipse, feather, invert, clear. The mask overlay appears only in the editor.
 - Undo/redo keeps up to 25 settings/mask snapshots. Changing an image starts a fresh history to avoid incompatible mask dimensions.
@@ -121,8 +121,8 @@ The background plate uses an approximately 8px dilation and a downsampled neares
 - No MP4 option is included; the requested output formats are WebM, GIF, and PNG sequence.
 - Loop/ping-pong/once controls preview navigation. Export renders one forward pass. Fractional speeds change the pacing within closed cycles. Random overlays and fade-in/out intensity curves can still show a boundary.
 - Zoom pulse uses luminance as a lightweight parallax depth approximation. No depth/segmentation model is downloaded. Sample artwork is generated from gradients, geometry, and text.
-- The landing hero uses the supplied landscape footage with separate desktop and portrait phone encodes and no audio track. Playback pauses offscreen and when the tab is hidden.
-- Reduced motion uses a still poster and static thumbnails, disables entrance and scroll animations, and initially pauses the editor. Users can explicitly start playback or export animation.
+- The landing hero renders procedural gradients and drifting sample artwork as IBM Plex Mono glyphs. Its canvas runs at up to 30 fps while visible and reacts to the pointer. The ASCII editor effect uses the same glyph ramp and works on the whole cover or on individual layers in WebM, GIF, and PNG sequence exports.
+- Reduced motion uses a still ASCII hero and static editor thumbnails, disables entrance and scroll animations, and initially pauses the editor. Users can explicitly start playback or export animation.
 - The desktop headline uses the requested corrected two-line layout. Mobile follows the three-line reference. Below 900px the preview, horizontal effects, and tabbed control sheet stack with Export fixed at the bottom.
 - Local font files come from Fontsource. All visible palette colors are defined in `src/ui/styles/tokens.css`; shader mask black/white values are data, not UI colors.
 
@@ -136,7 +136,7 @@ node scripts/browser-probe.mjs
 
 Local tests use installed Google Chrome; CI uses Playwright Chromium. The probe covers Chrome (if installed), Chromium, Firefox, and WebKit. See `BROWSER_NOTES.md` for measured results and the Safari testing limitation.
 
-Tests cover all 24 shaders, cover search, element layers, mask preview/export pixel parity, PNG archive frame counts, GIF encoding, WebM playback, upload validation/downscaling, keyboard masking, undo/redo, presets, console errors, and responsive overflow. Screenshots at 1440×900, 768×1024, and 390×844 are saved under `artifacts/`. CI runs the build and browser suite and uploads screenshots as a workflow artifact.
+Tests cover all 25 shaders, cover search, element layers, mask preview/export pixel parity, PNG archive frame counts, GIF encoding, WebM playback, upload validation/downscaling, keyboard masking, undo/redo, presets, console errors, and responsive overflow. Screenshots at 1440×900, 768×1024, and 390×844 are saved under `artifacts/`. CI runs the build and browser suite and uploads screenshots as a workflow artifact.
 
 ## Structure
 
