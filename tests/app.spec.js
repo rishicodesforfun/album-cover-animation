@@ -124,6 +124,7 @@ test("upload validation, resize and reduced motion", async ({ page }) => {
     mimeType: "image/png",
     buffer: Buffer.from(png, "base64"),
   });
+  await page.getByRole("button", { name: "Animate photo" }).click();
   await expect(
     page.getByRole("button", { name: "Play animation", exact: true }),
   ).toBeVisible();

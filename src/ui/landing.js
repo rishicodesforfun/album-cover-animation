@@ -13,6 +13,7 @@ import { loadImage } from "../engine/image.js";
 import { embedCode, playerName, recipeName } from "../embed/recipe.js";
 import { escapeHTML } from "./components/text.js";
 import { mountFileDrop } from "./components/file-drop.js";
+import { choosePhotoIntent } from "./photo-intent.js";
 
 export const wordmark =
   '<a class="wordmark" href="#" aria-label="phanim home">phanim<span aria-hidden="true"></span></a>';
@@ -92,6 +93,10 @@ export function landing(root, open) {
   const input = q("#upload"),
     error = q("#landing-error");
   let mounted = true;
+  async function usePhoto(image) {
+    const intent = await choosePhotoIntent(image);
+    if (mounted && intent) open(image, undefined, undefined, intent);
+  }
   function fail(problem) {
     error.textContent = problem.message;
     toast(problem.message);
@@ -101,7 +106,7 @@ export function landing(root, open) {
     error.textContent = "";
     try {
       const image = await loadImage(file);
-      if (mounted) open(image);
+      if (mounted) usePhoto(image);
     } catch (problem) {
       if (mounted) fail(problem);
     }
@@ -116,7 +121,7 @@ export function landing(root, open) {
   const stops = [...root.querySelectorAll(".command-bar")].map((bar) => {
     bar.querySelector(".primary").onclick = choose;
     return mountAlbumSearch(bar.querySelector(".command-search"), {
-      select: (image) => open(image),
+      select: usePhoto,
       upload: choose,
       rotate: bar.closest(".hero") !== null,
     });

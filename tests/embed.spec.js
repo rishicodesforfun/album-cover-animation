@@ -34,6 +34,25 @@ async function serve(files, use) {
   }
 }
 
+test("uploaded photo can go straight to website embed settings", async ({ page }) => {
+  await page.goto("./");
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    canvas.getContext("2d").fillRect(0, 0, 32, 32);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.locator("#upload").setInputFiles({
+    name: "photo.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  await expect(page.getByRole("dialog", { name: "Choose what to make" })).toBeVisible();
+  await page.getByRole("button", { name: "Create an embed", exact: false }).last().click();
+  await expect(page.locator("#preview")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Website embed" })).toHaveAttribute("aria-selected", "true");
+});
+
 test("website ZIP is the default and runs independently with multiple embeds and one WebGL context", async ({
   page,
 }) => {

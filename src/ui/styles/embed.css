@@ -163,3 +163,58 @@
     padding-inline: 8px;
   }
 }
+.photo-intent-dialog {
+  width: min(560px, calc(100% - 2 * var(--gutter)));
+}
+.photo-intent-preview {
+  display: grid;
+  place-items: center;
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.photo-intent-preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 210px;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+}
+.photo-intent-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.photo-intent-option {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 122px;
+  padding: 18px;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.photo-intent-option:hover,
+.photo-intent-option:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.photo-intent-option strong {
+  font-size: 16px;
+}
+.photo-intent-option span {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 480px) {
+  .photo-intent-actions { grid-template-columns: 1fr; }
+  .photo-intent-option { min-height: 0; }
+}

@@ -50,9 +50,10 @@ test("combobox and edition picker work by keyboard", async ({ page }) => {
   await page.getByRole("button", { name: "Evening Sky", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(deluxe).toHaveAttribute("aria-pressed", "true");
-  const animate = page.getByRole("button", { name: "Animate this one" });
+  const animate = page.getByRole("button", { name: "Use this photo" });
   await expect(animate).toBeEnabled();
   await animate.press("Enter");
+  await page.getByRole("button", { name: "Animate photo" }).click();
   await expect(page.locator("#preview")).toBeVisible();
 });
 

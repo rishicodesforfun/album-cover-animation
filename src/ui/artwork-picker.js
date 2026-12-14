@@ -20,7 +20,7 @@ export function pickArtwork(album, options, signal, prefetched) {
         )
         .join("")}</div>
       <p class="inline-error artwork-error" role="status"></p>
-      <div class="button-row">${Button({ id: "back-artwork", label: "Back" })}${Button({ id: "animate-artwork", label: "Animate this one", variant: "primary" })}</div>`,
+      <div class="button-row">${Button({ id: "back-artwork", label: "Back" })}${Button({ id: "animate-artwork", label: "Use this photo", variant: "primary" })}</div>`,
     );
     dialog.classList.add("glass", "glass-3", "artwork-picker");
     const preview = dialog.querySelector(".artwork-preview img");

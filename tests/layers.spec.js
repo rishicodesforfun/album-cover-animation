@@ -64,6 +64,7 @@ for (const [width, height] of [
       .scrollIntoViewIfNeeded();
     await page.screenshot({ path: artifact(`results-${width}`) });
     await page.getByRole("option", { name: /Night Studies/ }).click();
+    await page.getByRole("button", { name: "Animate photo" }).click();
     await expect(page.locator("#preview")).toBeVisible();
     await page.locator(".editor-header .wordmark").click();
     await page.getByRole("button", { name: "or try the sample cover" }).click();

@@ -34,6 +34,7 @@ export function editor(
   initialEffect = "pixelate",
   onHome,
   initialPreset,
+  intent,
 ) {
   let restored = null;
   if (!initialPreset && initialEffect === "pixelate") {
@@ -610,6 +611,7 @@ export function editor(
   selection();
   historyButtons();
   q("#play").focus({ preventScroll: true });
+  if (intent === "embed") q("#export").click();
   return () => {
     scene.destroy();
     stopDrop();

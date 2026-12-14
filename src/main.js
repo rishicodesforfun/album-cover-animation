@@ -22,13 +22,13 @@ function home() {
   cleanup = landing(root, open);
   window.scrollTo(0, 0);
 }
-async function open(image, effect, preset) {
+async function open(image, effect, preset, intent) {
   const request = ++opening;
   try {
     const { editor } = await import("./ui/editor.js");
     if (request !== opening) return;
     cleanup?.();
-    cleanup = editor(root, image, effect, home, preset);
+    cleanup = editor(root, image, effect, home, preset, intent);
     window.scrollTo(0, 0);
   } catch (e) {
     if (request !== opening) return;

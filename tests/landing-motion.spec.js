@@ -24,6 +24,11 @@ test("Signal Hill animates then pauses with its single control", async ({
   expect(await snapshot(canvas)).toBe(still);
   await page.getByRole("button", { name: "Play background" }).click();
   await expect.poll(() => snapshot(canvas)).not.toBe(still);
+  await page.evaluate(() => {
+    const spacer = document.createElement("div");
+    spacer.style.height = "100vh";
+    document.querySelector(".hero").after(spacer);
+  });
   await page.locator(".footer").scrollIntoViewIfNeeded();
   await page.waitForTimeout(150);
   const hidden = await snapshot(canvas);
