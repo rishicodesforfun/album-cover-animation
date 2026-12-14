@@ -4,7 +4,7 @@ export const content = {
     lead: "Drop in an album cover, pick an effect, export a 5-second clip. Your images stay in your browser.",
   },
   effects: {
-    eyebrow: "25 ANIMATION STYLES",
+    eyebrow: "24 ANIMATION STYLES",
     title: "Still art. New energy.",
     description:
       "From subtle movement to a small digital breakdown. Pick your frequency.",
@@ -21,7 +21,7 @@ export const content = {
       {
         icon: "spark",
         title: "A little control goes a long way.",
-        body: "25 effects, precise sliders, and element layers. Give separate parts of the cover their own motion.",
+        body: "24 effects, precise sliders, and element layers. Give separate parts of the cover their own motion.",
       },
       {
         icon: "download",

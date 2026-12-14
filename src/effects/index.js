@@ -47,8 +47,6 @@ import color_cycle from "./color-cycle.js";
 effects.push(color_cycle);
 import blink from "./blink.js";
 effects.push(blink);
-import ascii from "./ascii.js";
-effects.push(ascii);
 
 export const effectDefaults = (effect) =>
   Object.fromEntries(effect.params.map((p) => [p.key, p.default]));

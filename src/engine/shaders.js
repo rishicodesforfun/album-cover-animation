@@ -11,7 +11,7 @@ uniform sampler2D image, maskTex;
 uniform vec2 resolution, imageSize;
 uniform float time, phase, seed, opacity, pixelSize, brightness, contrast, saturation, hue, posterize, duotone, grain, vignette, aberration, scanlines, blendMode, curve, maskEnabled, maskInvert, transparent;
 uniform vec3 background, accent;
-uniform sampler2D u_plate, accumulation, glyphAtlas;
+uniform sampler2D u_plate, accumulation;
 uniform vec2 u_center;
 uniform vec4 u_bbox;
 uniform float u_time, u_intensity, u_seed, elementPass, needsPlate, feather, postPass;
