@@ -12,6 +12,9 @@ test("Signal Hill animates then pauses with its single control", async ({
     window.__phanimScene.setMood(0);
   });
   const canvas = page.locator("#signal-hill");
+  await expect
+    .poll(() => canvas.evaluate((el) => el.width))
+    .toBeGreaterThan(300);
   const first = await snapshot(canvas);
   await expect.poll(() => snapshot(canvas)).not.toBe(first);
   await page.getByRole("button", { name: "Pause background" }).click();
@@ -35,6 +38,9 @@ test("Signal Hill stays colorful and static in reduced motion", async ({
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto("./?test=1");
   const canvas = page.locator("#signal-hill");
+  await expect
+    .poll(() => canvas.evaluate((el) => el.width))
+    .toBeGreaterThan(300);
   const bucketStats = () =>
     canvas.evaluate((el) => {
       const { data } = el

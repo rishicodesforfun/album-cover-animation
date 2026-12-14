@@ -64,7 +64,6 @@ export function mountShowcase(root, open) {
   let visible = false,
     disposed = false,
     hovering = false,
-    focused = false,
     playing = true;
   let setIndex = 0,
     clipIndex = 0,
@@ -157,9 +156,14 @@ export function mountShowcase(root, open) {
     if (announce && renderer) status.textContent = caption;
     if (visible || renderer || poster) prepare();
   }
+  const canPlay = () =>
+    renderer &&
+    playing &&
+    !hovering &&
+    !root.contains(document.activeElement) &&
+    !reduced.matches;
   function sync() {
-    const active =
-      renderer && playing && !hovering && !focused && !reduced.matches;
+    const active = canPlay();
     if (disposed || !visible || document.hidden || (!dirty && !active)) {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -186,8 +190,7 @@ export function mountShowcase(root, open) {
   }
   function tick(now) {
     frame = 0;
-    const moving =
-      renderer && playing && !hovering && !focused && !reduced.matches;
+    const moving = canPlay();
     if (last && now - last < 1000 / 30 && !dirty) {
       sync();
       return;
@@ -316,15 +319,11 @@ export function mountShowcase(root, open) {
     const rect = visual.getBoundingClientRect();
     art.style.transform = `perspective(1200px) rotateX(${(0.5 - (event.clientY - rect.top) / rect.height) * 8}deg) rotateY(${((event.clientX - rect.left) / rect.width - 0.5) * 8}deg)`;
   };
-  root.onfocusin = () => {
-    focused = true;
+  root.addEventListener("focusin", () => {
     last = 0;
     sync();
-  };
-  root.onfocusout = (event) => {
-    focused = root.contains(event.relatedTarget);
-    sync();
-  };
+  });
+  root.addEventListener("focusout", () => queueMicrotask(sync));
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible && !recipe) prepare();

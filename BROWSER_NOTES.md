@@ -89,3 +89,11 @@ The WebM codec checks cover decoding the layered recording. PNG and GIF are the 
 - Cover Art Archive: from a localhost page, CORS requests in installed Chrome and Playwright Firefox returned HTTP 200 for the Rumours release-group JSON, the front-500 shortcut and all six URLs in the returned Front and Back entries. Those entries supplied 250px and 500px thumbnails plus the original image for each side. The image requests followed redirects to archive.org and returned image/jpeg. This is a sample of one release group. The picker probes each archive thumbnail and checks the full image before enabling animation.
 - iTunes: five paired US-storefront requests used entity=album, with and without attribute=albumTerm. Rumours, Blonde, OK Computer, Discovery, and Currents all returned identical top five titles and artists within each pair. The app omits the attribute and ranks albums locally.
 - No real artwork was saved to the repository. Safari on Apple hardware was not tested.
+
+## Liquid glass landing and bundle
+
+At 1440×900, a cold Chrome load of the production preview transferred about 97 kB including headers: about 33 kB of compressed JavaScript, 10 kB of compressed CSS, and 53 kB of font files plus the HTML. The editor, archive picker and archive client remain separate entry points. Opening the landing page did not request the segmentation worker, its WASM runtime, or the model.
+
+The desktop visual check captured the hero, reel, effect-library modal, search dropdown, artwork picker, closing action, four scene palettes, and editor in Chromium, Firefox, and Playwright WebKit. The native Safari application was not available. The new landing has a single dark theme, brighter colored glyphs, and fewer sections than the earlier screenshots. The effects live in the reel, the editor, and a modal.
+
+On this Windows Chrome run at 1440×900, Signal Hill used its 160×56 top-tier grid. The two Spring Calm windows averaged 1.93–3.63 ms of scene work per frame. Winter Storm windows averaged 3.60–5.24 ms, so the heaviest samples exceeded the 4 ms target. The bloom updates on every third animated frame.

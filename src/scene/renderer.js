@@ -1,5 +1,5 @@
 // Shade a reusable cell grid, then blit pre-rendered glyphs to the visible canvas.
-import { glyphs, grid, gustRadius, opacity } from "./config.js";
+import { glyphs, grid, gustRadius, opacity, quality } from "./config.js";
 import { atlasColor, paletteLength } from "./palettes.js";
 import { sky } from "./layers/sky.js";
 import { celestial } from "./layers/celestial.js";
@@ -31,6 +31,7 @@ export class SceneRenderer {
     this.gustY = -100;
     this.gust = 0;
     this.lastOpacity = -1;
+    this.bloomFrame = 0;
   }
   resize(width, height, low) {
     const [cw, ch] = width < grid.breakpoint ? grid.mobile : grid.desktop;
@@ -83,6 +84,7 @@ export class SceneRenderer {
   }
   paintAtlas() {
     this.previous.fill(0xffff);
+    this.bloomFrame = 0;
     const { atlasCtx: ctx, tw, th } = this;
     if (!this.atlasMask) {
       const { mask, maskCtx } = this;
@@ -195,7 +197,11 @@ export class SceneRenderer {
         );
       }
     }
-    if (this.bloom && !document.documentElement.classList.contains("lite")) {
+    if (
+      this.bloom &&
+      (this.bloomFrame++ % quality.bloomInterval === 0 || !motion) &&
+      !document.documentElement.classList.contains("lite")
+    ) {
       const { width, height } = this.bloom;
       this.bloomCtx.clearRect(0, 0, width, height);
       this.bloomCtx.drawImage(canvas, 0, 0, width, height);

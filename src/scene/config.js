@@ -12,6 +12,7 @@ export const grid = {
 export const quality = {
   fps: 24,
   atlasHz: 10,
+  bloomInterval: 3,
   slowFrame: 22,
   sampleMs: 2000,
   targetMs: 4,
